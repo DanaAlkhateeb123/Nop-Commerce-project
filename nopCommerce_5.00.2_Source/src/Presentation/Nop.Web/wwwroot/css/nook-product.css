@@ -195,3 +195,22 @@
   text-underline-offset:3px;background:none;padding:0;color:var(--nf-charcoal);
 }
 @supports (grid-template-rows:subgrid) {.master-wrapper-page :is(.product-grid .item-grid,.nf-product-grid) > .item-box {padding-bottom:22px;box-sizing:border-box}}
+
+/* Product detail inventory and purchase panel */
+.master-wrapper-page .product-details-page .nf-purchase-panel {
+  padding:clamp(18px,2vw,28px);border-radius:16px;background:#e9e1d5;
+  border:1px solid #d5c6b4;box-shadow:0 4px 16px #35362f0a;
+}
+.master-wrapper-page .nf-detail-stock {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin:0 0 16px;padding:9px 12px;border:1px solid #b8c0a6;
+  border-radius:9px;background:#e1e5d6;color:#414d35;
+  font:600 13px/1.4 var(--nf-sans);
+}
+.nf-detail-stock-dot {width:8px;height:8px;border-radius:50%;background:#68784f;flex:none}
+.nf-detail-stock-count {margin-inline-start:auto;font-weight:500}
+.master-wrapper-page .nf-detail-stock.is-empty {background:#eee0d7;border-color:#d2b3a3;color:#764837}
+.nf-detail-stock.is-empty .nf-detail-stock-dot {background:#a05c43}
+.master-wrapper-page .nf-purchase-panel .product-estimate-shipping {
+  border:1px solid #d5c6b4;border-radius:10px;background:#f0eae0;margin-top:16px;
+}

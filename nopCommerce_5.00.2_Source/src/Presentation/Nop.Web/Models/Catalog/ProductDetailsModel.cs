@@ -88,6 +88,8 @@ public partial record ProductDetailsModel : BaseNopEntityModel, IMetaTagsSupport
 
     public string StockAvailability { get; set; }
 
+    public int? AvailableStockQuantity { get; set; }
+
     public bool DisplayBackInStockSubscription { get; set; }
 
     public bool DisplayAttributeCombinationImagesOnly { get; set; }

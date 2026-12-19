@@ -109,7 +109,14 @@
                         <!--manufacturers-->
                         @await Html.PartialAsync("_ProductManufacturers", Model.ProductManufacturers)
                         <!--availability-->
-                        @await Html.PartialAsync("_Availability", Model)
+                        @if (!Model.AvailableStockQuantity.HasValue)
+                        {
+                            @await Html.PartialAsync("_Availability", Model)
+                        }
+                        else if (Model.DisplayBackInStockSubscription)
+                        {
+                            @await Html.PartialAsync("_BackInStockSubscription", Model)
+                        }
                         <!--SKU, MAN, GTIN, vendor-->
                         @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
                         <!--delivery-->
@@ -141,6 +148,15 @@
                             @await Html.PartialAsync("_RentalInfo", Model, dataDictRental)
                         }
                         <div class="nf-purchase-panel">
+                        @if (Model.AvailableStockQuantity is int stock)
+                        {
+                            var isArabic = (await workContext.GetWorkingLanguageAsync()).UniqueSeoCode.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+                            <div class="nf-detail-stock @(stock > 0 ? "is-available" : "is-empty")" role="status">
+                                <span class="nf-detail-stock-dot" aria-hidden="true"></span>
+                                <span>@(isArabic ? (stock > 0 ? "متوفر في المخزون" : "نفد المخزون") : (stock > 0 ? "In stock" : "Out of stock"))</span>
+                                <span class="nf-detail-stock-count">@(isArabic ? $"{stock} قطعة" : $"{stock} available")</span>
+                            </div>
+                        }
                         <!--price & add to cart & estimate shipping-->
                         @{
                             var dataDictPrice = new ViewDataDictionary(ViewData);

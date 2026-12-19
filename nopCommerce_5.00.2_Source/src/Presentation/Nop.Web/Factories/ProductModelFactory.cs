@@ -1530,6 +1530,8 @@ public partial class ProductModelFactory : IProductModelFactory
             Gtin = product.Gtin,
             ManageInventoryMethod = product.ManageInventoryMethod,
             StockAvailability = await _productService.FormatStockMessageAsync(product, string.Empty),
+            AvailableStockQuantity = product.ManageInventoryMethod == ManageInventoryMethod.ManageStock
+                ? Math.Max(0, await _productService.GetTotalStockQuantityAsync(product)) : null,
             HasSampleDownload = product.IsDownload && product.HasSampleDownload,
             DisplayDiscontinuedMessage = !product.Published && _catalogSettings.DisplayDiscontinuedMessageForUnpublishedProducts,
             AvailableEndDate = product.AvailableEndDateTimeUtc,
