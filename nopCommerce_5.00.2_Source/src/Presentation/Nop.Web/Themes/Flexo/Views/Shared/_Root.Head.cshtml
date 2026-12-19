@@ -1,0 +1,146 @@
+@*
+    Flexo by NopAdvance team
+    Copyright (c) 2026 NopAdvance LLP. All rights reserved.
+    Proprietary software. Unauthorized redistribution is prohibited.
+    License terms: https://nopadvance.com/eula
+*@
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.FilterLevels
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Infrastructure;
+@using Nop.Services.Security
+@using Nop.Services.Themes
+@using Nop.Core.Events
+
+@inject CatalogSettings catalogSettings
+@inject CommonSettings commonSettings
+@inject FilterLevelSettings filterLevelSettings
+@inject IEventPublisher eventPublisher
+@inject IPermissionService permissionService
+@inject SeoSettings seoSettings
+@inject IThemeContext themeContext
+@{
+    if (catalogSettings.DisplayAllPicturesOnCatalogPages)
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+    }
+    if (filterLevelSettings.FilterLevelEnabled && filterLevelSettings.DisplayOnHomePage)
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.filterlevelselect.js");
+    }
+    var supportRtl = await Html.ShouldUseRtlThemeAsync();
+    var themeName = await themeContext.GetWorkingThemeNameAsync();
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.countryselect.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.ajaxcart.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/public.common.js");
+    //when jQuery migrate script logging is active you will see the log in the browser console
+    if (commonSettings.JqueryMigrateScriptLoggingActive)
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery-migrate/jquery-migrate.js");
+    }
+    else
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery-migrate/jquery-migrate.min.js");
+    }
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/Lazy.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/function.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/wow.js");
+    @if (supportRtl)
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/owl.carousel.min.rtl.js");
+
+    }
+    else
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/owl.carousel.min.js");
+    }
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery-ui-dist/jquery-ui.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery-validation/jquery.validate.min.js");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/jquery/jquery.min.js");
+
+
+
+    //custom tag(s);
+    if (!string.IsNullOrEmpty(seoSettings.CustomHeadTags))
+    {
+        NopHtml.AppendHeadCustomParts(seoSettings.CustomHeadTags);
+    }
+
+    //event
+    await eventPublisher.PublishAsync(new PageRenderingEvent(NopHtml));
+
+    var title = await NopHtml.GenerateTitleAsync();
+    using var titleWriter = new System.IO.StringWriter();
+    title.WriteTo(titleWriter, System.Text.Encodings.Web.HtmlEncoder.Default);
+    var brandedTitle = titleWriter.ToString().Replace("Your store", "Nook &amp; Form");
+    var description = await @NopHtml.GenerateMetaDescriptionAsync();
+    var keywords = await NopHtml.GenerateMetaKeywordsAsync();}
+
+
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@Html.GetUIDirection(!await Html.ShouldUseRtlThemeAsync())" class="@NopHtml.GeneratePageCssClasses()">
+<head>
+    @if (Context.Request.Path == "/") { <title>Nook &amp; Form | Home &amp; Living</title> } else { <title>@Html.Raw(brandedTitle)</title> }
+    <meta http-equiv="Content-type" content="text/html;charset=UTF-8" />
+    <meta name="description" content="@description" />
+    <meta name="keywords" content="@keywords" />
+    <meta name="generator" content="nopCommerce" />
+    <meta name="author" content="nopAdvance">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=1, minimum-scale=1.0, maximum-scale=1.0" />
+
+    @NopHtml.GenerateHeadCustom()
+    @*This is used so that themes can inject content into the header*@
+    @await Html.PartialAsync("Head")
+
+    @NopHtml.GenerateCssFiles()
+
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeadHtmlTag })
+    @NopHtml.GenerateCanonicalUrls()
+    @await Component.InvokeAsync(typeof(BlogRssHeaderLinkViewComponent))
+    @*Insert favicon and app icons head code*@
+    @await Component.InvokeAsync(typeof(FaviconViewComponent))
+    @Html.Raw("<link rel='icon' type='image/svg+xml' href='/images/nook-form/favicon.svg' />")
+    @NopHtml.GenerateScripts(ResourceLocation.Head)
+    @NopHtml.GenerateInlineScripts(ResourceLocation.Head)
+    <!--Powered by nopCommerce - https://www.nopCommerce.com-->
+    @Html.Raw(System.Text.RegularExpressions.Regex.Replace(commonSettings.HeaderCustomHtml ?? "", @"<link\b[^>]*ctrl-chic[^>]*>|<script\b[^>]*ctrl-chic[^>]*>\s*</script>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-form-fonts.css?v=1' />")
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-form.css?v=24' />")
+    @Html.Raw("<script defer src='/js/nook-form.js?v=2'></script>")
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-motion.css?v=9' />")
+    @Html.Raw("<script defer src='/js/nook-motion.js?v=2'></script>")
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-product.css?v=5' />")
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-register-popup.css?v=3' />")
+    @Html.Raw("<script defer src='/js/nook-register-popup.js?v=1'></script>")
+    @Html.Raw("<link rel='stylesheet' href='/css/nook-unified.css?v=26' />")
+     @Html.Raw("<script defer src='/js/nook-scroll-lamp.js?v=1'></script>")
+</head>
+<body>
+    <nop-antiforgery-token />
+    @RenderBody()
+    @NopHtml.GenerateScripts(ResourceLocation.Footer)
+    @NopHtml.GenerateInlineScripts(ResourceLocation.Footer)
+    @Html.Raw(commonSettings.FooterCustomHtml)
+
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

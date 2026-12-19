@@ -1,0 +1,41 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+@{
+    Layout = "_ColumnsOne";
+    var store = await storeContext.GetCurrentStoreAsync();
+    var title = await localizationService.GetLocalizedAsync(store, s => s.HomepageTitle);
+    var description = await localizationService.GetLocalizedAsync(store, s => s.HomepageDescription);
+    if (!string.IsNullOrEmpty(title)) { NopHtml.AddTitleParts(title); }
+    if (!string.IsNullOrEmpty(description)) { NopHtml.AddMetaDescriptionParts(description); }
+    NopHtml.AppendPageCssClassParts("html-home-page");
+}
+<div class="page home-page nf-home">
+    <div class="page-body">
+        @await Html.PartialAsync("_NookHero")
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @await Html.PartialAsync("_NookCategories")
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @await Html.PartialAsync("_NookProducts")
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+        <section class="nf-editorial nf-reveal">
+            <div class="nf-editorial-image"><img src="/images/nook-form/story.jpg" alt="Ceramics and natural materials styled on an oak console" loading="lazy" /></div>
+            <div class="nf-editorial-copy">
+                <p class="nf-eyebrow">@T("NookForm.Text.e246536db869e776")</p>
+                <h2>@T("NookForm.Text.fd0447c79160d640")</h2>
+                <p>@T("NookForm.Text.f4fe7fb03179db18")</p>
+                <a class="nf-button" href="/home-decor">@T("NookForm.Text.c26fcb8f6b8b44f6") <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+        <section class="nf-story nf-reveal">
+            <div class="nf-story-copy">
+                <p class="nf-eyebrow">@T("NookForm.Text.9247cb620a1c3221")</p>
+                <h2>@T("NookForm.Text.2f3f4666f621140e")</h2>
+                <p>@T("NookForm.Text.e88bb6215dce7d8d")</p>
+                <a class="nf-text-link" href="/about-us">@T("NookForm.Text.6c5ea3df3b538597") <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>

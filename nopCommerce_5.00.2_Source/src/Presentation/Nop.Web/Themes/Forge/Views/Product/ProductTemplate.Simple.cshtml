@@ -1,0 +1,247 @@
+﻿@model ProductDetailsModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Customers
+@using Nop.Services.Helpers
+@using Nop.Services.Html
+@using Nop.Services.Localization
+
+@inject IHtmlFormatter htmlFormatter
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject TaxSettings taxSettings
+@inject IWorkContext workContext
+@inject ICustomerService customerService
+@inject ILocalizationService localizationService
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    //meta
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-product-details-page");
+
+    //canonical URL
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var productUrl = (await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(productUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //open graph META tags
+    if (seoSettings.OpenGraphMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"og:type\" content=\"product\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:image:url\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"og:site_name\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+    }
+
+    //Twitter META tags
+    if (seoSettings.TwitterMetaTags)
+    {
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:card\" content=\"summary\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:site\" content=\"" + Html.Encode(Model.CurrentStoreName) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:title\" content=\"" + Html.Encode(Model.Name) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:description\" content=\"" + Html.Encode(htmlFormatter.StripTags(Model.MetaDescription)) + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:image\" content=\"" + Model.DefaultPictureModel.ImageUrl + "\" />");
+        NopHtml.AddHeadCustomParts("<meta property=\"twitter:url\" content=\"" + webHelper.GetThisPageUrl(false) + "\" />");
+    }
+    
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+
+    //Forge: price basis for the buy box - "Your price" for signed-in buyers (nop 5.00 price lists, customer-role and tier
+    //prices are already in the price), a sign-in prompt for guests, and the tax basis when nop adds no tax suffix
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    Func<string, string, Task<string>> ForgeText = (key, fallback) =>
+        localizationService.GetResourceAsync("Themes.Forge." + key, forgeLanguageId, false, fallback);
+    var forgeShowPrice = !Model.ProductPrice.HidePrices && !Model.ProductPrice.CallForPrice && !string.IsNullOrEmpty(Model.ProductPrice.Price);
+    var forgeRegistered = await customerService.IsRegisteredAsync(await workContext.GetCurrentCustomerAsync());
+    var forgeTaxLabel = !taxSettings.DisplayTaxSuffix
+        ? (await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax ? await ForgeText("Tax.InclLong", "Price incl. tax") : await ForgeText("Tax.ExclLong", "Price excl. tax"))
+        : string.Empty;
+    var forgeLoginUrl = Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = webHelper.GetRawUrl(Context.Request) });
+    var forgeHasSpecs = Model.ProductSpecificationModel.Groups.SelectMany(g => g.Attributes).Any();
+}
+<!--product breadcrumb-->
+@section Breadcrumb
+{
+    @await Html.PartialAsync("_ProductBreadcrumb", Model.Breadcrumb)
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAfterBreadcrumb, additionalData = Model })
+<div class="page product-details-page">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsTop, additionalData = Model })
+        <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id="product-details-form">
+            <article data-productid="@Model.Id">
+                <div class="product-essential">
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialTop, additionalData = Model })
+                    <div class="gallery">
+                        <!--product pictures-->
+                        @await Html.PartialAsync("_ProductDetailsPictures", Model)
+                        <!--product videos-->
+                        @await Html.PartialAsync("_ProductDetailsVideos", Model)
+                    </div>
+                    <div class="overview">
+                        @await Html.PartialAsync("_Discontinued", Model)
+                        <div class="product-name">
+                            <h1>
+                                @Model.Name
+                            </h1>
+                        </div>
+                        @*Forge: part numbers (SKU, MPN, GTIN, vendor) as a data plate right under the name*@
+                        <!--SKU, MAN, GTIN, vendor-->
+                        @await Html.PartialAsync("_SKU_Man_GTIN_Ven", Model)
+                        @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                        {
+                            <div class="short-description">
+                                @Html.Raw(Model.ShortDescription)
+                            </div>
+                        }
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewTop, additionalData = Model })
+                        <!--product reviews-->
+                        @await Html.PartialAsync("_ProductReviewOverview", Model.ProductReviewOverview)
+                        <!--manufacturers-->
+                        @await Html.PartialAsync("_ProductManufacturers", Model.ProductManufacturers)
+                        <!--sample download-->
+                        @await Html.PartialAsync("_DownloadSample", Model)
+                        <!--attributes-->
+                        @{
+                            var dataDictAttributes = new ViewDataDictionary(ViewData);
+                            dataDictAttributes.TemplateInfo.HtmlFieldPrefix = $"attributes_{Model.Id}";
+                            @await Html.PartialAsync("_ProductAttributes", Model, dataDictAttributes)
+                        }
+                        <!--gift card-->
+                        @{
+                            var dataDictGiftCard = new ViewDataDictionary(ViewData);
+                            dataDictGiftCard.TemplateInfo.HtmlFieldPrefix = $"giftcard_{Model.Id}";
+                            @await Html.PartialAsync("_GiftCardInfo", Model.GiftCard, dataDictGiftCard)
+                        }
+                        <!--rental info-->
+                        @{
+                            var dataDictRental = new ViewDataDictionary(ViewData);
+                            dataDictRental.TemplateInfo.HtmlFieldPrefix = $"rental_{Model.Id}";
+                            @await Html.PartialAsync("_RentalInfo", Model, dataDictRental)
+                        }
+                        @*Forge: buy box - price basis, price, volume pricing, stock, delivery, quantity + add to cart, quote zone,
+                          estimate shipping, wishlist / compare / email*@
+                        <div class="forge-buybox">
+                        @if (forgeShowPrice)
+                        {
+                            <div class="forge-buybox__pricehead">
+                                @if (forgeRegistered)
+                                {
+                                    <span class="forge-price-label">@(await ForgeText("Price.Yours", "Your price"))</span>
+                                }
+                                else
+                                {
+                                    <a class="forge-pricenote" href="@forgeLoginUrl"><span class="forge-icon forge-icon--lock" aria-hidden="true"></span>@(await ForgeText("Price.GuestNote", "Sign in for your business price"))</a>
+                                }
+                                @if (!string.IsNullOrEmpty(forgeTaxLabel))
+                                {
+                                    <span class="forge-taxlabel">@forgeTaxLabel</span>
+                                }
+                            </div>
+                        }
+                        <!--price & add to cart & estimate shipping-->
+                        @{
+                            var dataDictPrice = new ViewDataDictionary(ViewData);
+                            dataDictPrice.TemplateInfo.HtmlFieldPrefix = $"price_{Model.Id}";
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductPriceTop, additionalData = Model })
+                            @await Html.PartialAsync("_ProductPrice", Model.ProductPrice, dataDictPrice)
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductPriceBottom, additionalData = Model })
+
+                            //Forge: the single-unit price for the "you save" column of the volume pricing table
+                            var dataDictTier = new ViewDataDictionary(ViewData);
+                            if (Model.ProductPrice.PriceValue.HasValue)
+                            {
+                                dataDictTier["ForgeUnitPrice"] = Model.ProductPrice.PriceValue.Value;
+                            }
+                            @await Html.PartialAsync("_ProductTierPrices", Model.TierPrices, dataDictTier)
+                        }
+                        <!--availability-->
+                        @await Html.PartialAsync("_Availability", Model)
+                        <!--delivery-->
+                        @await Html.PartialAsync("_DeliveryInfo", Model)
+                        @{
+                            var dataDictAddToCart = new ViewDataDictionary(ViewData);
+                            dataDictAddToCart.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                            @await Html.PartialAsync("_AddToCart", Model.AddToCart, dataDictAddToCart)
+                        }
+                        @*Forge: zone for a "request a quote for this product" plugin (nop's RFQ plugin works from the cart)*@
+                        <div class="forge-quote-zone">@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_product_quote", additionalData = Model })</div>
+                        @await Html.PartialAsync("_ProductEstimateShipping", Model.ProductEstimateShipping)
+                        <!--wishlist, compare, email a friend-->
+                        <div class="overview-buttons">
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsBefore, additionalData = Model })
+                            @{
+                                var dataDictAddToWishlist = new ViewDataDictionary(ViewData);
+                                dataDictAddToWishlist.TemplateInfo.HtmlFieldPrefix = $"addtocart_{Model.Id}";
+                                @await Html.PartialAsync("_AddToWishlist", Model.AddToCart, dataDictAddToWishlist)
+                            }
+                            @await Html.PartialAsync("_CompareProductsButton", Model)
+                            @await Html.PartialAsync("_ProductEmailAFriendButton", Model)
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsInsideOverviewButtonsAfter, additionalData = Model })
+                        </div>
+                        </div>
+                        @await Html.PartialAsync("_ShareButton", Model)
+                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsOverviewBottom, additionalData = Model })
+                    </div>
+                </div>
+                @*Forge: jump bar to the sections below (only the ones this product has). It, the description and the
+                  essential-bottom widgets stay outside .product-essential: the sticky gallery slides down to the bottom
+                  of its container and would cover them while the page scrolls.*@
+                @if (!string.IsNullOrEmpty(Model.FullDescription) || forgeHasSpecs || Model.ProductReviewOverview.AllowCustomerReviews)
+                {
+                    <nav class="forge-pdnav" aria-label="@Model.Name">
+                        @if (!string.IsNullOrEmpty(Model.FullDescription))
+                        {
+                            <a href="#forge-description">@(await ForgeText("Product.Description", "Description"))</a>
+                        }
+                        @if (forgeHasSpecs)
+                        {
+                            <a href="#forge-specs">@(await ForgeText("Product.Specifications", "Specifications"))</a>
+                        }
+                        @if (Model.ProductReviewOverview.AllowCustomerReviews)
+                        {
+                            <a href="#forge-reviews">@T("Reviews")</a>
+                        }
+                    </nav>
+                }
+                @if (!string.IsNullOrEmpty(Model.FullDescription))
+                {
+                    <div class="full-description" id="forge-description">
+                        @Html.Raw(Model.FullDescription)
+                    </div>
+                }
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsEssentialBottom, additionalData = Model })
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBeforeCollateral, additionalData = Model })
+                <section class="product-collateral" id="forge-specs">
+                    @await Html.PartialAsync("_ProductSpecifications", Model.ProductSpecificationModel)
+                    @await Html.PartialAsync("_ProductTags", Model.ProductTags)
+                </section>
+                @await Component.InvokeAsync(typeof(ProductsAlsoPurchasedViewComponent), new { productId = Model.Id })
+                @await Component.InvokeAsync(typeof(RelatedProductsViewComponent), new { productId = Model.Id })
+                @await Component.InvokeAsync(typeof(CompatibleWithFilterLevelValuesViewComponent), new { productId = Model.Id })
+            </article>
+        </form>
+        <!--product reviews-->
+        @if (Model.ProductReviewOverview.AllowCustomerReviews)
+        {
+            <div id="forge-reviews">
+                @await Html.PartialAsync("_ProductReviews", Model.ProductReviews)
+            </div>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsBottom, additionalData = Model })
+    </div>
+</div>

@@ -1,0 +1,11 @@
+@model List<RenderWidgetModel>
+@foreach (var widget in Model)
+{
+    @* The Flexo storefront uses the local Nook guide in place of the hosted bubble.
+       The Asyntai plugin and its admin configuration remain installed. *@
+    if (widget.WidgetViewComponent?.Assembly.GetName().Name?.Contains("Asyntai", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        continue;
+    }
+    @await Component.InvokeAsync(widget.WidgetViewComponent, widget.WidgetViewComponentArguments)
+}

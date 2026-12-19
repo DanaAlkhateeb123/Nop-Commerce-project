@@ -1,0 +1,108 @@
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@using Nop.Services.Seo
+@using Nop.Core
+@using Nop.Services.Catalog
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Web.Factories
+@inject ICategoryService categoryService
+@inject IProductService productService
+@inject IProductModelFactory productModelFactory
+@inject IUrlRecordService urlRecordService
+@inject IStoreContext storeContext
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var names = new[] { "Tech Accessories", "Desk Essentials", "Stationery & Planners", "Mugs & Drinkware" };
+    var categories = (await categoryService.GetAllCategoriesAsync(store.Id))
+        .Where(c => names.Contains(c.Name)).OrderBy(c => Array.IndexOf(names, c.Name)).ToList();
+}
+@if (categories.Count > 0)
+{
+    <section class="chic-collections" dir="ltr" aria-labelledby="chic-collections-heading">
+        <div class="chic-section-intro">
+            <p class="chic-eyebrow">THE CURATED EDIT</p>
+            <h2 id="chic-collections-heading">Featured Products</h2>
+            <p>Explore our selected workspace essentials by category.</p>
+        </div>
+        <div class="chic-tabs" role="tablist" aria-label="Product collections">
+            @for (var i = 0; i < categories.Count; i++)
+            {
+                <button type="button" role="tab" id="chic-tab-@i" aria-controls="chic-panel-@i"
+                        aria-selected="@(i == 0 ? "true" : "false")" tabindex="@(i == 0 ? "0" : "-1")">
+                    @categories[i].Name
+                </button>
+            }
+        </div>
+        @for (var i = 0; i < categories.Count; i++)
+        {
+            var category = categories[i];
+            var categorySlug = await urlRecordService.GetSeNameAsync(category);
+            var products = await productService.SearchProductsAsync(pageSize: 4, categoryIds: new List<int> { category.Id },
+                storeId: store.Id, visibleIndividuallyOnly: true);
+            var authorized = new List<Nop.Core.Domain.Catalog.Product>();
+            foreach (var product in products)
+            {
+                if (await aclService.AuthorizeAsync(product) && await storeMappingService.AuthorizeAsync(product))
+                    authorized.Add(product);
+            }
+            var models = await productModelFactory.PrepareProductOverviewModelsAsync(authorized, true, true, 320);
+            <div class="chic-panel product-grid" role="tabpanel" id="chic-panel-@i" aria-labelledby="chic-tab-@i" hidden="@(i != 0)">
+                <div class="item-grid">
+                    @foreach (var item in models)
+                    {
+                        <div class="item-box">@await Html.PartialAsync("_ProductBox", item)</div>
+                    }
+                </div>
+                <a class="chic-view-all" href="@Url.RouteUrl("Category", new { SeName = categorySlug })">View all @category.Name <span aria-hidden="true">→</span></a>
+            </div>
+        }
+    </section>
+}
+<section class="chic-inspiration" aria-labelledby="chic-inspiration-heading">
+    <div class="chic-section-intro">
+        <p class="chic-eyebrow">WORKSPACE INSPIRATION</p>
+        <h2 id="chic-inspiration-heading">Style your routine</h2>
+    </div>
+    <div class="chic-inspiration-grid">
+        <a href="/tech-accessories"><span class="chic-inspiration-number">01</span><strong>Focus mode</strong><span>Tech for a connected desk →</span></a>
+        <a href="/stationery-planners"><span class="chic-inspiration-number">02</span><strong>Plan your week</strong><span>Stationery for clear ideas →</span></a>
+        <a href="/mugs-drinkware"><span class="chic-inspiration-number">03</span><strong>Coffee break</strong><span>Drinkware for desk rituals →</span></a>
+    </div>
+</section>
+<script>
+(() => {
+    const root = document.querySelector('.chic-collections');
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    const activate = (index, focus) => {
+        tabs.forEach((tab, i) => {
+            const selected = i === index;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !selected;
+        });
+        if (focus) tabs[index].focus();
+    };
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(index, false));
+        tab.addEventListener('keydown', event => {
+            let next;
+            if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+            if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+            if (event.key === 'Home') next = 0;
+            if (event.key === 'End') next = tabs.length - 1;
+            if (next !== undefined) { event.preventDefault(); activate(next, true); }
+        });
+    });
+})();
+</script>
+
+
+
+
+

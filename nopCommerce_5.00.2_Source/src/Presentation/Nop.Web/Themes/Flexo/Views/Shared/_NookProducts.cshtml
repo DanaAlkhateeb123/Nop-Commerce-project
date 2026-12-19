@@ -1,0 +1,60 @@
+@using Nop.Core
+@using Nop.Services.Catalog
+@using Nop.Services.Security
+@using Nop.Services.Stores
+@using Nop.Services.Orders
+@using Nop.Web.Factories
+@inject IStoreContext storeContext
+@inject IProductService productService
+@inject ICategoryService categoryService
+@inject IProductModelFactory productModelFactory
+@inject IAclService aclService
+@inject IStoreMappingService storeMappingService
+@inject IOrderReportService orderReportService
+@{
+    var store=await storeContext.GetCurrentStoreAsync();
+    var categories=(await categoryService.GetAllCategoriesAsync(store.Id)).Where(c => c.ParentCategoryId == 0 && c.Name == "Home Decor" || c.ParentCategoryId == 0 && c.Name == "Desk & Organization" || c.ParentCategoryId == 0 && c.Name == "Lighting & Ambience" || c.ParentCategoryId == 0 && c.Name == "Cozy Living").ToList();
+    var products=new List<Nop.Core.Domain.Catalog.Product>();
+    if (categories.Count > 0)
+    {
+        var found=await productService.SearchProductsAsync(pageSize: 100, categoryIds: categories.Select(c=>c.Id).ToList(), storeId: store.Id, visibleIndividuallyOnly: true);
+        foreach (var p in found)
+        {
+            if (await aclService.AuthorizeAsync(p) && await storeMappingService.AuthorizeAsync(p)) { products.Add(p); }
+        }
+    }
+    var report=await orderReportService.BestSellersReportAsync(storeId: store.Id, pageSize: 100);
+    var ranks=report.Select(r=>r.ProductId).ToList();
+    var best=products.Where(p=>ranks.Contains(p.Id)).OrderBy(p=>ranks.IndexOf(p.Id)).Take(4).ToList();
+    var hasSales=best.Count > 0;
+    if (!hasSales)
+    {
+        foreach (var c in categories)
+        {
+            var p=products.FirstOrDefault(x=>x.ShowOnHomepage && x.Sku != null && x.Sku.StartsWith("NF-") && GetCategoryIndex(x.Sku) == c.Id - 18);
+            if (p != null) { best.Add(p); }
+        }
+        if (best.Count == 0) { best=products.Take(4).ToList(); }
+    }
+    var arrivals=products.OrderByDescending(p=>p.CreatedOnUtc).ThenByDescending(p=>p.Id).Take(4).ToList();
+    var bestModels=await productModelFactory.PrepareProductOverviewModelsAsync(best,true,true,400);
+    var arrivalModels=await productModelFactory.PrepareProductOverviewModelsAsync(arrivals,true,true,400);
+}
+@functions {
+    private int GetCategoryIndex(string sku) => int.TryParse(sku.Substring(3), out var number) ? (number-1)/15 : -1;
+}
+@if (products.Count > 0)
+{
+    <section class="nf-product-section nf-reveal" aria-labelledby="nf-best-title">
+        <div class="nf-section-heading"><p class="nf-eyebrow">@(hasSales ? T("NookForm.Text.2e300e8de6ba15d3").Text : T("NookForm.Text.9ecc050d47fa8be4").Text)</p><h2 id="nf-best-title">@T("NookForm.Text.f4b25bf173ea4012")</h2></div>
+        <div class="nf-product-grid">
+            @foreach (var item in bestModels) { <div class="item-box">@await Html.PartialAsync("_ProductBox",item)</div> }
+        </div>
+    </section>
+    <section class="nf-product-section nf-reveal" aria-labelledby="nf-arrivals-title">
+        <div class="nf-section-heading"><p class="nf-eyebrow">@T("NookForm.Text.b31b1899449d0665")</p><h2 id="nf-arrivals-title">@T("NookForm.Text.d0f4365cba7df860")</h2></div>
+        <div class="nf-product-grid">
+            @foreach (var item in arrivalModels) { <div class="item-box">@await Html.PartialAsync("_ProductBox",item)</div> }
+        </div>
+    </section>
+}

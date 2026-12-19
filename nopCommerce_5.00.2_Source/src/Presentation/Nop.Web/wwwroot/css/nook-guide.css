@@ -1,0 +1,72 @@
+.nf-guide {
+  --guide-olive:#737963; --guide-ivory:#f5f2eb; --guide-sand:#dcd2c3; --guide-ink:#35362f;
+  position:fixed; right:22px; bottom:22px; z-index:1000;
+  font-family:"DM Sans",Arial,Tahoma,sans-serif; color:var(--guide-ink);
+}
+.nf-guide * {box-sizing:border-box}
+.nf-guide button {cursor:pointer;font:inherit}
+.nf-guide-toggle {
+  position:relative; display:grid;place-items:center;width:62px;height:62px;padding:0;
+  border:1px solid #838973;border-radius:50%;background:var(--guide-olive);color:var(--guide-ivory);
+  box-shadow:0 5px 18px #35362f32;transition:transform .2s ease,box-shadow .2s ease;
+}
+.nf-guide-toggle:hover {transform:scale(1.05);box-shadow:0 7px 22px #35362f40}
+.nf-guide svg {width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.nf-guide-tooltip {
+  position:absolute;right:calc(100% + 10px);white-space:nowrap;padding:7px 11px;
+  background:var(--guide-ink);color:var(--guide-ivory);border-radius:7px;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .18s ease;
+}
+.nf-guide-toggle:is(:hover,:focus-visible) .nf-guide-tooltip {opacity:1}
+.nf-guide-panel {
+  position:absolute;right:0;bottom:76px;width:min(380px,calc(100vw - 32px));
+  max-height:min(620px,calc(100dvh - 110px));display:flex;flex-direction:column;
+  overflow:hidden;background:var(--guide-ivory);border:1px solid #c9bcaa;border-radius:18px;
+  box-shadow:0 12px 38px #35362f30;transform-origin:bottom right;
+  animation:nf-guide-open .22s ease both;
+}
+.nf-guide-panel[hidden] {display:none}
+@keyframes nf-guide-open {from {opacity:0;transform:scale(.96) translateY(5px)} to {opacity:1;transform:scale(1) translateY(0)}}
+.nf-guide-header {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;
+  background:var(--guide-olive);color:var(--guide-ivory);
+}
+.nf-guide-heading {display:flex;align-items:center;gap:11px}
+.nf-guide-mark {display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--guide-ivory);color:var(--guide-olive)}
+.nf-guide-mark svg {width:23px;height:23px}
+.nf-guide-header strong {font-size:17px;line-height:1.25}
+.nf-guide-header p {margin:2px 0 0;font-size:12px;color:var(--guide-ivory);line-height:1.4}
+.nf-guide-close {width:34px;height:34px;border:0;border-radius:50%;background:#ffffff1c;color:var(--guide-ivory);font-size:24px!important;line-height:1}
+.nf-guide-messages {overflow-y:auto;overscroll-behavior:contain;min-height:100px;max-height:340px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.nf-guide-bubble {margin:0;max-width:94%;padding:11px 13px;background:#e5ded2;border-radius:12px;line-height:1.5;font-size:14px;overflow-wrap:anywhere;align-self:flex-start}
+.nf-guide-bubble.is-user {align-self:flex-end;background:var(--guide-olive);color:var(--guide-ivory)}
+.nf-guide-suggestions {display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.nf-guide-suggestions[hidden] {display:none}
+.nf-guide-suggestions button {
+  border:1px solid #bdb09e;border-radius:20px;background:transparent;color:var(--guide-ink);
+  padding:6px 11px;font-size:12px;
+}
+.nf-guide-suggestions button:hover {background:var(--guide-sand)}
+.nf-guide-form {display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--guide-sand)}
+.nf-guide-form input:not([type=hidden]) {
+  flex:1;min-width:0;padding:10px 12px;border:1px solid #b9aa95;border-radius:22px;
+  background:#faf7f0;color:var(--guide-ink);font:inherit;font-size:14px;
+}
+.nf-guide-form button {width:38px;height:38px;border:0;border-radius:50%;background:var(--guide-olive);color:var(--guide-ivory)}
+.nf-guide :focus-visible {outline:2px solid #535b43;outline-offset:3px}
+.nf-guide-product {
+  display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--guide-sand);
+  border-radius:10px;text-decoration:none;color:var(--guide-ink);background:#faf7f0;font-size:13px;
+}
+.nf-guide-product img {width:52px;height:52px;object-fit:cover;border-radius:6px}
+.nf-guide-product small {display:block;color:#59594c;line-height:1.4}
+.nf-guide-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.master-wrapper-page .nf-footer .scrollToTop {right:auto;left:16px}
+@media(max-width:600px) {
+  .nf-guide {right:14px;bottom:14px}
+  .nf-guide-toggle {width:56px;height:56px}
+  .nf-guide-panel {bottom:68px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .nf-guide *, .nf-guide *::before, .nf-guide *::after {animation:none!important;transition:none!important}
+}

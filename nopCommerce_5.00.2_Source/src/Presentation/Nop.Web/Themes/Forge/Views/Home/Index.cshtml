@@ -1,0 +1,86 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+
+@{
+    Layout = "_ColumnsOne";
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageTitle);
+
+    //title
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageDescription);
+
+    //meta
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-home-page");
+
+    //Forge: theme texts with English defaults (the companion plugin installs them as Themes.Forge.* resources)
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    Func<string, string, Task<string>> ForgeText = (key, fallback) =>
+        localizationService.GetResourceAsync("Themes.Forge." + key, forgeLanguageId, false, fallback);
+}
+<div class="page home-page">
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
+        @*Forge: hero slider zone (FoxNetSoft SliderManager or any slider widget)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_home_hero" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @*Forge: the native home-page categories on a dark band as a carousel (hidden by CSS when there are none)*@
+        <section class="forge-catband" aria-labelledby="forge-catband-title">
+            <div class="forge-catband__head">
+                <h2 class="forge-catband__title" id="forge-catband-title">@(await ForgeText("Home.Categories", "Shop by category"))</h2>
+                <button type="button" class="forge-catband__all" aria-controls="forge-drawer">
+                    <span class="forge-icon forge-icon--grid" aria-hidden="true"></span>@(await ForgeText("Menu.AllProducts", "All products"))
+                </button>
+                <div class="forge-catband__nav">
+                    <button type="button" class="forge-catband__prev"><span class="forge-icon forge-icon--chevron-left" aria-hidden="true"></span><span class="forge-sr">@T("Pager.Previous")</span></button>
+                    <button type="button" class="forge-catband__next"><span class="forge-icon forge-icon--chevron-right" aria-hidden="true"></span><span class="forge-sr">@T("Pager.Next")</span></button>
+                </div>
+            </div>
+            @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+        </section>
+        @*Forge: trade counter - the "HomepageText" topic beside the part-number search (nop search matches the exact SKU and
+          manufacturer part number) and a zone for a quick-order plugin*@
+        <div class="forge-counter">
+            <div class="forge-intro">
+                @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "HomepageText" })
+            </div>
+            <div class="forge-partsearch">
+                <h2 class="forge-partsearch__title"><span class="forge-icon forge-icon--hex" aria-hidden="true"></span>@(await ForgeText("Home.PartSearch.Title", "Order by part number"))</h2>
+                <p class="forge-partsearch__text">@(await ForgeText("Home.PartSearch.Text", "Enter a SKU or manufacturer part number to go straight to the item."))</p>
+                <form class="forge-partsearch__form" method="get" action="@Url.RouteUrl(NopRouteNames.General.SEARCH)" role="search">
+                    <input type="text" name="q" autocomplete="off" placeholder="@(await ForgeText("Home.PartSearch.Placeholder", "SKU or part number"))" aria-label="@(await ForgeText("Home.PartSearch.Placeholder", "SKU or part number"))" />
+                    <button type="submit" class="button-1">@(await ForgeText("Home.PartSearch.Button", "Find"))</button>
+                </form>
+                <div class="forge-partsearch__zone">@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_home_quickorder" })</div>
+                <ul class="forge-partsearch__links">
+                    <li><a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)"><span class="forge-icon forge-icon--repeat" aria-hidden="true"></span>@(await ForgeText("Home.PartSearch.Reorder", "Re-order from your order history"))</a></li>
+                    <li><a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)"><span class="forge-icon forge-icon--clipboard" aria-hidden="true"></span>@(await ForgeText("Home.PartSearch.Lists", "Your saved lists"))</a></li>
+                    <li><a href="@Url.RouteUrl(NopRouteNames.General.MANUFACTURERS)"><span class="forge-icon forge-icon--layers" aria-hidden="true"></span>@(await ForgeText("Home.PartSearch.Brands", "Shop by brand"))</a></li>
+                </ul>
+            </div>
+        </div>
+        @*Forge: service strip zone (companion plugin FoxNetSoft.ThemeForge)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_home_usp" })
+        @await Component.InvokeAsync(typeof(FilterLevelValueSearchViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+        @*Forge: solution banners zone (companion plugin FoxNetSoft.ThemeForge)*@
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_home_promo" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeBestSellers })
+        @await Component.InvokeAsync(typeof(HomepageBestSellersViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>

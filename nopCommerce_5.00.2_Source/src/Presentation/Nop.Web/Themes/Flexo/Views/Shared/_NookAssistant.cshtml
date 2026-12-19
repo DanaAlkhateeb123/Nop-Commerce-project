@@ -1,0 +1,40 @@
+@inject Nop.Core.IWorkContext guideWorkContext
+@{
+    var guideLanguage = await guideWorkContext.GetWorkingLanguageAsync();
+    var arabic = guideLanguage.LanguageCulture.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+}
+<div class="nf-guide" data-nf-guide data-endpoint="@Url.Content("~/nook-assistant/ask")"
+     data-error="@(arabic ? "تعذر الاتصال الآن. حاولي مرة أخرى." : "Could not connect. Please try again.")">
+    <button class="nf-guide-toggle" type="button" aria-expanded="false" aria-controls="nf-guide-panel"
+            aria-label="@(arabic ? "مساعد نوك" : "Nook Assistant")">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 11 4l8 7v3 M5 10v10h8 M9 20v-6h4 M15 19c0-4 3-6 7-6 0 5-3 8-7 8 M15 21l5-5" /></svg>
+        <span class="nf-guide-tooltip">@(arabic ? "تحتاجين مساعدة؟" : "Need a little help?")</span>
+    </button>
+    <section id="nf-guide-panel" class="nf-guide-panel" aria-label="@(arabic ? "مساعد التسوق" : "Shopping assistant")" hidden>
+        <header class="nf-guide-header">
+            <div class="nf-guide-heading">
+                <span class="nf-guide-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 11 4l8 7v3 M5 10v10h8 M9 20v-6h4 M15 19c0-4 3-6 7-6 0 5-3 8-7 8 M15 21l5-5" /></svg></span>
+                <div><strong>@(arabic ? "مساعد نوك" : "Nook Assistant")</strong>
+                    <p>@(arabic ? "هنا لنجعل التسوق أسهل" : "Here to make things easier.")</p></div>
+            </div>
+            <button class="nf-guide-close" type="button" aria-label="@(arabic ? "إغلاق" : "Close")">×</button>
+        </header>
+        <div class="nf-guide-messages" role="log" aria-live="polite" aria-relevant="additions">
+            <p class="nf-guide-bubble">@(arabic ? "أهلًا! أنا مساعد نوك. اسألني أي شيء، أو دعني أساعدك في اكتشاف قطع المنزل." : "Hello! I’m Nook Assistant. Ask me anything, or let me help you discover our collection.")</p>
+        </div>
+        <div class="nf-guide-suggestions">
+            <button type="button">@(arabic ? "مزهريات" : "Vases")</button>
+            <button type="button">@(arabic ? "مصابيح المكتب" : "Desk lamps")</button>
+            <button type="button">@(arabic ? "وسائد" : "Cushions")</button>
+        </div>
+        <form class="nf-guide-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="languageId" value="@guideLanguage.Id" />
+            <label class="nf-guide-sr" for="nf-guide-question">@(arabic ? "سؤالك" : "Your question")</label>
+            <input id="nf-guide-question" name="question" maxlength="300" autocomplete="off" required placeholder="@(arabic ? "اكتبي سؤالك..." : "Type your message...")" />
+            <button type="submit" aria-label="@(arabic ? "إرسال" : "Send")">➜</button>
+        </form>
+    </section>
+</div>
+@Html.Raw("<link rel='stylesheet' href='/css/nook-guide.css?v=2' />")
+@Html.Raw("<script defer src='/js/nook-guide.js?v=5'></script>")

@@ -1,0 +1,70 @@
+@model IList<ProductDetailsModel.TierPriceModel>
+@using System.Globalization
+@using Nop.Core
+@using Nop.Services.Localization
+@inject IWorkContext workContext
+@inject ILocalizationService localizationService
+
+@*Forge: the nopCommerce 5.00 tier prices as a vertical "volume pricing" table - quantity range, unit price and the saving
+  against the single-unit price. ProductTemplate.Simple passes that price in ViewData["ForgeUnitPrice"]; without it (other
+  templates) the saving is measured against the first tier. forge.js highlights the row of the quantity entered.
+  The display rule is nop's: hidden when there is only one tier for quantity 1. The classes tier-prices / prices-table /
+  item-quantity / item-price of the default view are kept.*@
+@{
+    //When there is just one tier (with  qty 1), there are no actual savings in the list.
+    var displayTierPrices = Model.Count > 0 && !(Model.Count == 1 && Model[0].Quantity <= 1);
+
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    Func<string, string, Task<string>> ForgeText = (key, fallback) =>
+        localizationService.GetResourceAsync("Themes.Forge." + key, forgeLanguageId, false, fallback);
+
+    decimal forgeBase = 0;
+    if (ViewData["ForgeUnitPrice"] is decimal unitPrice && unitPrice > 0)
+        forgeBase = unitPrice;
+    else if (Model.Count > 0)
+        forgeBase = Model[0].PriceValue;
+    var forgeShowSave = forgeBase > 0 && Model.Any(t => t.PriceValue < forgeBase);
+}
+@if (displayTierPrices)
+{
+    <div class="tier-prices">
+        <div class="title">
+            <span class="forge-icon forge-icon--percent" aria-hidden="true"></span>
+            <strong>@(await ForgeText("Tier.Title", "Volume pricing"))</strong>
+        </div>
+        <div class="table-wrapper">
+            <table class="prices-table">
+                <thead>
+                    <tr>
+                        <th>@T("Products.TierPrices.Quantity")</th>
+                        <th class="forge-tier-price-head">@(await ForgeText("Tier.UnitPrice", "Unit price"))</th>
+                        @if (forgeShowSave)
+                        {
+                            <th class="forge-tier-save-head">@(await ForgeText("Tier.Save", "You save"))</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        var tierPrice = Model[i];
+                        var next = i + 1 < Model.Count ? Model[i + 1].Quantity : 0;
+                        var range = next > tierPrice.Quantity + 1 ? $"{tierPrice.Quantity}–{next - 1}"
+                            : next == tierPrice.Quantity + 1 ? tierPrice.Quantity.ToString()
+                            : $"{tierPrice.Quantity}+";
+                        var save = forgeBase > 0 && tierPrice.PriceValue < forgeBase
+                            ? (int)Math.Round((forgeBase - tierPrice.PriceValue) * 100 / forgeBase) : 0;
+                        <tr data-qty="@tierPrice.Quantity">
+                            <td class="item-quantity">@range</td>
+                            <td class="item-price">@tierPrice.Price</td>
+                            @if (forgeShowSave)
+                            {
+                                <td class="forge-tier-save">@(save > 0 ? $"−{save}%" : "")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

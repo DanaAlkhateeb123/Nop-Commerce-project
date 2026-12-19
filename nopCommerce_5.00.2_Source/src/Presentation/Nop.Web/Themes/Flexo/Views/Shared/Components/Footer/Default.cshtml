@@ -1,0 +1,130 @@
+@*
+    Flexo by NopAdvance team
+    Copyright (c) 2026 NopAdvance LLP. All rights reserved.
+    Proprietary software. Unauthorized redistribution is prohibited.
+    License terms: https://nopadvance.com/eula
+*@
+@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+
+@inject IWorkContext workContext
+
+<footer class="footer nf-footer">
+    <section class="nf-newsletter">
+        <div class="nf-newsletter-inner">
+            <div><p class="nf-eyebrow">@T("NookForm.Text.12e455c02511a729")</p><h2>@T("NookForm.Text.496d02933ddf79d4")</h2><p>@T("NookForm.Text.e466d277003a2da9")</p></div>
+            <div class="nf-newsletter-form">@await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))</div>
+        </div>
+    </section>
+    <div class="nf-footer-grid">
+        <div class="nf-footer-brand">
+            <a class="nf-wordmark" href="@Url.Content("~/")"><img class="nf-brand-mark" src="/images/nook-form/brand-mark-light.svg?v=3" width="32" height="32" style="width:32px;height:32px;max-width:32px;object-fit:contain" alt="" /><span class="nf-wordmark-text">Nook <span class="nf-wordmark-amp">&amp;</span> Form</span></a>
+            <p>@T("NookForm.Text.c94b8f414070ea64")</p>
+        </div>
+        <div class="nf-footer-links">
+            <h2>@T("NookForm.Text.3b73900b8d29f963")</h2>
+            <a href="@Url.Content("~/")#shop-by-category">@T("NookForm.Text.db313999821e64aa")</a>
+            <a href="@Url.RouteUrl(NopRouteNames.General.NEW_PRODUCTS)">@T("NookForm.Text.01ebe8120defb923")</a>
+            <a href="/about-us">@T("NookForm.Text.9247cb620a1c3221")</a>
+        </div>
+        <div class="nf-footer-links">
+            <h2>@T("NookForm.Text.6b7f4d3ee26d7aeb")</h2>
+            <a href="/contactus">@T("NookForm.Text.47aaf31b83d6bfd7")</a>
+            <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)">@T("NookForm.Text.22febb5cb39a695f")</a>
+            <a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ADDRESSES)">@T("NookForm.Text.76179aafc43c51f3")</a>
+            <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)">@T("NookForm.Text.edc279c643e5b7bb")</a>
+            <a href="@Url.RouteUrl(NopRouteNames.General.COMPARE_PRODUCTS)">@T("NookForm.Text.fe225e52a1a37164")</a>
+        </div>
+    </div>
+    <div class="nf-footer-bottom"><div class="nf-footer-bottom-inner">
+        <div class="nf-footer-legal">
+            <span>@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span>@T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))</span>
+            }
+            @if (!Model.HidePoweredByNopCommerce) { <span>Powered by <a href="@(OfficialSite.Main)" rel="nofollow">nopCommerce</a></span> }
+            <span>Designed by <a href="https://www.nopadvance.com/" rel="nofollow">NopAdvance</a></span>
+        </div>
+        <div class="nf-footer-extras">
+        </div>
+    </div></div>
+    <div class="scrollToTop" role="button" tabindex="0" aria-label="Scroll to top"></div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
+<script asp-location="Footer">
+    $(function() {
+        $('.block .title').on('click', function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) {
+                a = 'client';
+                e = document.documentElement || document.body;
+            }
+            var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+            $(this).siblings('.listbox').slideToggle('slow');
+        });
+
+        $('.product-filter .filter-title').on('click', function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) {
+                a = 'client';
+                e = document.documentElement || document.body;
+            }
+            var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+            if (result.width > 1002) {
+                $(this).siblings('.filter-content').slideToggle('slow');
+            }
+        });
+
+
+        //scroll block start
+
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > 400) {
+                $('.scrollToTop').fadeIn();
+            } else {
+                $('.scrollToTop').fadeOut();
+            }
+        });
+
+        $('.scrollToTop').click(function () {
+            $('html, body').animate({ scrollTop: 0 }, 400);
+            return false;
+        });
+
+        //scroll block end
+    });
+
+    $(window).load(function () {
+        $('body').addClass('is-loaded');
+    });
+</script>
+<script asp-location="Footer">
+    $(document).ready(function () {
+
+        $(function () {
+            $('.lazy').Lazy();
+        });
+    });
+</script>
+<script asp-location="Footer">
+    $(document).ready(function () {
+         $(".page.request-page table.data-table").each(function () {
+             if (!$(this).parent().hasClass("table-wrapper")) {
+                 $(this).wrap("<div class='table-wrapper'></div>");
+             }
+         });
+     });
+</script>
+<script asp-location="Footer">
+$(document).ready(function() {
+    $('#Subscribed').click(function() {
+        $(this).addClass('input-checked');
+    });
+});
+</script>

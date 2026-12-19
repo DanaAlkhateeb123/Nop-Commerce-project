@@ -1,0 +1,148 @@
+.chic-category-story, .chic-story {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  box-sizing: border-box;
+  color: #373630;
+}
+.chic-category-story {
+  background: #ebe2d3;
+  padding: clamp(32px, 4.5vw, 74px) clamp(18px, 4vw, 64px);
+}
+.chic-category-story h2, .chic-story h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -.035em;
+  color: #373630;
+}
+.chic-category-story h2 {
+  text-align: center;
+  font-size: clamp(32px, 3.5vw, 58px);
+  line-height: 1.15;
+  margin: 0 0 clamp(24px, 3vw, 48px);
+}
+.chic-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 40px);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.chic-category-card {
+  min-width: 0;
+  display: block;
+  color: #373630;
+  text-align: center;
+  text-decoration: none;
+}
+.chic-category-image, .chic-story-image {
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #d1c6b2;
+}
+.chic-category-image { aspect-ratio: 4 / 3; }
+.chic-category-image img, .chic-story-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.chic-category-name {
+  display: block;
+  padding-top: 13px;
+  font: 500 clamp(18px, 1.65vw, 27px)/1.25 Georgia, "Times New Roman", serif;
+}
+.chic-category-name span {
+  display: inline-block;
+  font: 500 .75em/1 "Segoe UI", Arial, sans-serif;
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity .2s, transform .2s;
+}
+.chic-category-card:hover img, .chic-category-card:focus-visible img,
+.chic-story-inner:hover .chic-story-image img { transform: scale(1.045); }
+.chic-category-card:hover .chic-category-name span,
+.chic-category-card:focus-visible .chic-category-name span {
+  opacity: 1;
+  transform: translate(0,0);
+}
+.chic-story {
+  background: #f0e9dd;
+  padding: clamp(36px, 5vw, 84px) clamp(18px, 5vw, 80px);
+}
+.chic-story-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+}
+.chic-story-image { aspect-ratio: 4 / 4.5; }
+.chic-story-copy { max-width: 650px; }
+.chic-story-label {
+  color: #46443b;
+  font: 700 13px/1.4 "Segoe UI", Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+.chic-story h2 {
+  font-size: clamp(32px, 3.6vw, 58px);
+  line-height: 1.12;
+  margin: 0 0 18px;
+}
+.chic-story-copy > p:not(.chic-story-label) {
+  font: 400 clamp(16px, 1.2vw, 19px)/1.65 "Segoe UI", Arial, sans-serif;
+  color: #424038;
+  margin: 0 0 14px;
+}
+.chic-story-link {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  margin-top: 10px;
+  background: #403f37;
+  color: white;
+  border-radius: 8px;
+  font: 600 15px/1.4 "Segoe UI", Arial, sans-serif;
+  text-decoration: none;
+  transition: background .2s;
+}
+.chic-story-link:hover { background: #373731; color: white; }
+.chic-category-card:focus-visible, .chic-story-link:focus-visible {
+  outline: 3px solid #4f4c42;
+  outline-offset: 5px;
+}
+.chic-reveal-ready {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.chic-reveal-ready.is-visible { opacity: 1; transform: translateY(0); }
+.chic-reveal-ready:focus-within { opacity: 1; transform: none; }
+@media (max-width: 800px) {
+  .chic-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chic-story-inner { grid-template-columns: 1fr; }
+  .chic-story-image { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chic-category-story *, .chic-story * { transition: none !important; animation: none !important; }
+  .chic-reveal-ready { opacity: 1; transform: none; }
+}
+
+.chic-category-story { background: #efe8dc; }
+.chic-story { background: #f5f0e7; }
+.chic-story-link { background: #585449; }
+.chic-story-link:hover { background: #46443b; }
+
+/* Warm blush background for the category showcase */
+.chic-category-story { background: #f0eade; }
+
+.chic-category-story { background: #faeae2; }
+.chic-story { background: #faeff0; }
+.chic-story-link { background: #685746; }
+.chic-story-link:hover { background: #514333; }

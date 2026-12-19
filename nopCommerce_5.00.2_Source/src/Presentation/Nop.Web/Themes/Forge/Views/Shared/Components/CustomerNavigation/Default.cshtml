@@ -1,0 +1,49 @@
+@model CustomerNavigationModel
+@using Nop.Core
+@using Nop.Services.Customers
+@inject IWorkContext workContext
+@inject ICustomerService customerService
+
+@*Forge: copy of the nopCommerce 5.00 default view with a buyer card on top (name and company from the customer record)
+  and the zone forge_account_navigation_top for a company-account plugin. Items, classes and both zones are unchanged;
+  the stylesheet adds an icon per item class.*@
+@{
+    var forgeCustomer = await workContext.GetCurrentCustomerAsync();
+    var forgeName = await customerService.GetCustomerFullNameAsync(forgeCustomer);
+    if (string.IsNullOrWhiteSpace(forgeName))
+        forgeName = forgeCustomer.Email ?? string.Empty;
+    var forgeCompany = forgeCustomer.Company;
+    var forgeInitials = string.Concat(forgeName.Split(new[] { ' ', '@', '.' }, StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(part => char.ToUpperInvariant(part[0])));
+}
+<section class="block block-account-navigation">
+    @if (!string.IsNullOrWhiteSpace(forgeName))
+    {
+        <div class="forge-account-card">
+            <span class="forge-account-card__avatar" aria-hidden="true">@forgeInitials</span>
+            <span class="forge-account-card__who">
+                <span class="forge-account-card__name">@forgeName</span>
+                @if (!string.IsNullOrWhiteSpace(forgeCompany))
+                {
+                    <span class="forge-account-card__company">@forgeCompany</span>
+                }
+            </span>
+        </div>
+    }
+    <div class="forge-account-zone">@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_account_navigation_top", additionalData = Model })</div>
+    <h2 class="title">
+        @T("Account.Navigation")
+    </h2>
+    <div class="listbox">
+        <ul class="list">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.AccountNavigationBefore, additionalData = Model })
+            @foreach (var item in Model.CustomerNavigationItems)
+            {
+                <li class="@item.ItemClass @(Model.SelectedTab == item.Tab ? "active" : "inactive")">
+                    <a href="@Url.RouteUrl(item.RouteName)">@(item.Title)</a>
+                </li>
+            }
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.AccountNavigationAfter, additionalData = Model })
+        </ul>
+    </div>
+</section>

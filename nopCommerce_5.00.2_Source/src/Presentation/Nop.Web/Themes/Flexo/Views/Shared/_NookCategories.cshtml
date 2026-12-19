@@ -1,0 +1,22 @@
+@{
+    var categories = new[] {
+        new { Name="Home Decor", Slug="home-decor", Description="For the details that make a space feel like home." },
+        new { Name="Desk & Organization", Slug="desk-organization", Description="A beautiful space starts with an organized one." },
+        new { Name="Lighting & Ambience", Slug="lighting-ambience", Description="Lighting that changes the feeling of a room." },
+        new { Name="Cozy Living", Slug="cozy-living", Description="Little comforts for everyday moments." }
+    };
+}
+<section class="nf-categories nf-reveal" id="shop-by-category" aria-labelledby="nf-category-title">
+    <div class="nf-section-heading"><p class="nf-eyebrow">@T("NookForm.Text.fba360c0a67f1680")</p><h2 id="nf-category-title">@T("NookForm.Text.c1168474f47e1ef6")</h2></div>
+    <div class="nf-category-grid">
+        @for (var i=0; i<categories.Length; i++)
+        {
+            var category=categories[i];
+            <a class="nf-category-card" href="@Url.Content("~/" + category.Slug)">
+                <div class="nf-category-image"><img src="/images/nook-form/category-@(i+1).jpg" alt="" loading="lazy" /><span class="nf-category-explore" aria-hidden="true">Explore Collection →</span></div>
+                <h3>@T("NookForm.Category." + category.Slug) <span aria-hidden="true">↗</span></h3>
+                <p>@T("NookForm.Description." + category.Slug)</p>
+            </a>
+        }
+    </div>
+</section>

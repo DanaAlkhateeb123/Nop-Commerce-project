@@ -1,0 +1,69 @@
+@model CatalogProductsModel
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Localization
+@inject CatalogSettings catalogSettings
+@inject IWorkContext workContext
+@inject ILocalizationService localizationService
+
+@*Forge: copy of the nopCommerce 5.00 default view. In list view mode the product list becomes a compact catalogue table:
+  a header row (picture, product, SKU, availability, price, quantity) is added; the rows are the same _ProductBox.*@
+@{
+    var forgeIsList = Model.ViewMode == "list";
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    Func<string, string, Task<string>> ForgeText = (key, fallback) =>
+        localizationService.GetResourceAsync("Themes.Forge." + key, forgeLanguageId, false, fallback);
+}
+
+@if (!string.IsNullOrEmpty(Model.WarningMessage))
+{
+    <div class="warning">
+        @Model.WarningMessage
+    </div>
+}
+
+@if (Model.Products.Count > 0)
+{
+    <div class="@(forgeIsList ? "product-list forge-table" + (catalogSettings.ShowSkuOnCatalogPages ? "" : " forge-table--nosku") : "product-grid")">
+        @if (forgeIsList)
+        {
+            <div class="forge-table__head" aria-hidden="true">
+                <span class="forge-th forge-th--pic"></span>
+                <span class="forge-th forge-th--name">@(await ForgeText("Table.Product", "Product"))</span>
+                <span class="forge-th forge-th--sku">@T("Products.Sku")</span>
+                <span class="forge-th forge-th--stock">@(await ForgeText("Table.Availability", "Availability"))</span>
+                <span class="forge-th forge-th--price">@(await ForgeText("Table.Price", "Price"))</span>
+                <span class="forge-th forge-th--qty">@(await ForgeText("Table.Quantity", "Quantity"))</span>
+            </div>
+        }
+        <div class="item-grid">
+            @foreach (var product in Model.Products)
+            {
+                <div class="item-box">
+                    @await Html.PartialAsync("_ProductBox", product)
+                </div>
+            }
+        </div>
+    </div>
+
+    var pager = Html.Pager(Model)
+        .QueryParam("pagenumber")
+        // for search page
+        .BooleanParameterName("advs")
+        .BooleanParameterName("isc")
+        .BooleanParameterName("sid")
+        .RenderEmptyParameters(true);
+
+    @if (!await pager.IsEmpty())
+    {
+        <div class="pager">
+            @pager
+        </div>
+    }
+}
+else if (!string.IsNullOrEmpty(Model.NoResultMessage))
+{
+    <div class="no-result">
+        @Model.NoResultMessage
+    </div>
+}

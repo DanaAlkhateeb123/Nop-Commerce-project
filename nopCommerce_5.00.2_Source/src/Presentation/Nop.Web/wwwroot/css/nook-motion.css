@@ -1,0 +1,221 @@
+.master-wrapper-page .nf-reveal.nf-visible {animation:none}
+.master-wrapper-page .nf-category-image {position:relative;overflow:hidden}
+.master-wrapper-page .nf-category-image::after {content:"";position:absolute;inset:0;background:rgba(53,54,47,.2);opacity:0;transition:opacity 350ms;pointer-events:none}
+.master-wrapper-page .nf-category-explore {position:absolute;z-index:1;bottom:14px;left:14px;color:#fff;background:rgba(53,54,47,.72);padding:7px 11px;font-size:12px;opacity:0;transform:translateY(5px);transition:opacity 300ms,transform 300ms;pointer-events:none}
+.master-wrapper-page .nf-category-card:is(:hover,:focus-visible) .nf-category-image::after,
+.master-wrapper-page .nf-category-card:is(:hover,:focus-visible) .nf-category-explore {opacity:1;transform:none}
+.master-wrapper-page .nf-category-card h3 {transition:transform 300ms ease}
+.master-wrapper-page .nf-category-card:is(:hover,:focus-visible) h3 {transform:translateX(3px)}
+.master-wrapper-page .item-box .picture {overflow:hidden}
+.master-wrapper-page .item-box .picture img {transition:transform 450ms cubic-bezier(.2,.65,.3,1)}
+@media (hover:hover) and (pointer:fine) {
+  .master-wrapper-page .item-box:hover .picture img {transform:scale(1.025)}
+  .master-wrapper-page .nf-product-grid .products_buttons :is(.add-to-wishlist-button,.add-to-compare-list-button) {opacity:0;transition:opacity 250ms}
+  .master-wrapper-page .nf-product-grid .item-box:is(:hover,:focus-within) .products_buttons :is(.add-to-wishlist-button,.add-to-compare-list-button) {opacity:1}
+}
+.master-wrapper-page .nf-nav-links a::after {left:0;right:0;transform:scaleX(0);transform-origin:left;transition:transform 230ms ease}
+.master-wrapper-page .nf-nav-links a:is(:hover,:focus-visible,[aria-current=page])::after {transform:scaleX(1)}
+.master-wrapper-page :is(.nf-button,.nf-search input,.nf-search button,.scrollToTop,.add-to-wishlist-button,.product-box-add-to-cart-button) {transition:background-color 220ms,color 220ms,border-color 220ms,transform 220ms}
+.master-wrapper-page :is(.nf-button,.scrollToTop,.add-to-wishlist-button,.product-box-add-to-cart-button):active {transform:scale(.98)}
+.master-wrapper-page .nf-search form:focus-within {outline:1px solid var(--nf-olive);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  .master-wrapper-page .nf-hero-copy > * {animation:nf-motion-enter 550ms both}
+  .master-wrapper-page .nf-hero-copy > :nth-child(2) {animation-delay:65ms}
+  .master-wrapper-page .nf-hero-copy > :nth-child(3) {animation-delay:130ms}
+  .master-wrapper-page .nf-hero-copy > :nth-child(4) {animation-delay:195ms}
+  .master-wrapper-page .nf-hero-image img {animation:nf-motion-zoom 1500ms cubic-bezier(.2,.65,.3,1) both}
+  .master-wrapper-page .nf-motion-pending {opacity:0;transform:translateY(12px)}
+  .master-wrapper-page .nf-motion-in {opacity:1;transform:none;transition:opacity 520ms ease var(--nf-motion-delay,0ms),transform 520ms cubic-bezier(.2,.65,.3,1) var(--nf-motion-delay,0ms)}
+  .master-wrapper-page .nf-motion-confirm {animation:nf-motion-confirm 340ms ease}
+}
+@keyframes nf-motion-enter {from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none}}
+@keyframes nf-motion-zoom {from {transform:scale(1.025)} to {transform:scale(1)}}
+@keyframes nf-motion-confirm {50% {transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto!important}
+  .master-wrapper-page :is(.nf-hero-copy > *, .nf-hero-image img,.nf-category-image::after,.nf-category-explore,.nf-category-card h3,.nf-nav-links a::after,.item-box .picture img,.nf-motion-pending,.nf-motion-in,.nf-motion-confirm,.nf-button,.scrollToTop) {animation:none!important;transition:none!important;transform:none!important}
+  .master-wrapper-page .nf-motion-pending {opacity:1!important}
+}
+/* Product actions stay below the image and remain visible on touch and keyboard. */
+.master-wrapper-page .item-box .product-item {position:relative;display:flex;flex-direction:column;height:auto;min-width:0}
+.master-wrapper-page .item-box .product-item .details {position:static;inset:auto;display:block;width:100%;height:auto;opacity:1;transform:none;text-align:start}
+.master-wrapper-page .item-box .product-item .product-hover {
+  position:static!important;inset:auto!important;display:block!important;visibility:visible!important;
+  opacity:1!important;transform:none!important;width:100%!important;height:auto!important;
+  padding:0!important;margin:12px 0 0!important;background:transparent!important;pointer-events:auto!important;
+}
+.master-wrapper-page .item-box .product-item .products_buttons {
+  position:static!important;display:flex!important;flex-wrap:wrap;align-items:center;
+  gap:7px;width:100%;height:auto!important;margin:0;padding:0;visibility:visible!important;opacity:1!important;
+}
+.master-wrapper-page .item-box .product-item .products_buttons button {
+  position:static!important;inset:auto!important;display:inline-flex!important;align-items:center;justify-content:center;
+  width:auto!important;min-width:0!important;height:auto!important;min-height:34px;
+  padding:7px 10px!important;margin:0!important;border:1px solid var(--nf-taupe)!important;
+  border-radius:0;background-image:none!important;font:500 12px/1.35 var(--nf-sans)!important;
+  text-transform:none!important;text-indent:0!important;letter-spacing:normal;white-space:normal;
+  opacity:1!important;visibility:visible!important;transform:none;
+  color:var(--nf-charcoal)!important;background-color:transparent!important;
+}
+.master-wrapper-page .item-box .product-item .products_buttons button::before,
+.master-wrapper-page .item-box .product-item .products_buttons button::after {content:none!important;display:none!important}
+.master-wrapper-page .item-box .product-item .products_buttons .product-box-add-to-cart-button {
+  background-color:var(--nf-olive)!important;border-color:var(--nf-olive)!important;color:var(--nf-ivory)!important;
+}
+.master-wrapper-page .item-box .product-item .products_buttons button:hover {
+  background-color:var(--nf-sand)!important;color:var(--nf-charcoal)!important;
+}
+.master-wrapper-page .item-box .product-item .product-rating-box {
+  position:static!important;display:block;visibility:visible;opacity:1;margin:0 0 8px;
+}
+@media (max-width:620px) {
+  .master-wrapper-page .item-box .product-item .products_buttons button {font-size:11px!important;padding:6px 8px!important}
+}
+/* Compact registration form */
+.master-wrapper-page .nf-register {padding:24px 0 36px!important;direction:ltr;text-align:left}
+.master-wrapper-page .nf-register > .container {width:100%;max-width:700px!important;padding:0 16px!important;margin:0 auto!important}
+.master-wrapper-page .nf-register .nf-auth-heading {margin:0 0 16px!important;padding:0!important}
+.master-wrapper-page .nf-register .nf-auth-heading .nf-eyebrow {margin:0 0 5px;font-size:11px}
+.master-wrapper-page .nf-register .nf-auth-heading h1 {font-size:clamp(36px,5vw,52px);line-height:1;margin:0}
+.master-wrapper-page .nf-register .nf-auth-heading > p:not(.nf-eyebrow) {margin:6px 0 0;font-size:14px;line-height:1.5}
+.master-wrapper-page .nf-register .nf-register-login a {color:var(--nf-olive);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.master-wrapper-page .nf-register .register_form {
+  border:1px solid var(--nf-sand);background:var(--nf-ivory);padding:clamp(16px,3vw,28px);box-sizing:border-box;
+}
+.master-wrapper-page .nf-register .register_form form {margin:0;padding:0}
+.master-wrapper-page .nf-register .fieldset {
+  display:block;width:100%;float:none;box-sizing:border-box;
+  border:0;border-top:1px solid var(--nf-sand);padding:14px 0 0;margin:0 0 14px;background:transparent;
+}
+.master-wrapper-page .nf-register .fieldset:first-of-type {border-top:0;padding-top:0}
+.master-wrapper-page .nf-register .fieldset .title {
+  font:600 23px/1.1 var(--nf-serif);text-transform:none;text-align:left;
+  border:0;padding:0;margin:0 0 10px;background:transparent;
+}
+.master-wrapper-page .nf-register .fieldset .form-fields {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;
+  width:100%;max-width:none;min-height:0;margin:0;padding:0;overflow:visible;
+}
+.master-wrapper-page .nf-register .form-fields .inputs {width:100%;min-width:0;float:none;margin:0;padding:0}
+.master-wrapper-page .nf-register .form-fields .inputs > label:not(.custom-control-label) {font-size:13px;margin:0 0 4px}
+.master-wrapper-page .nf-register .form-fields :is(input[type=text],input[type=email],input[type=password],input[type=tel],select) {
+  height:38px;min-height:38px;padding:7px 10px;border:1px solid var(--nf-taupe);background:transparent;
+}
+.master-wrapper-page .nf-register .form-fields :is(.accept-consent,.date-of-birth,.phone-info,.vat-note,.captcha-box) {grid-column:1/-1}
+.master-wrapper-page .nf-register .form-fields .accept-consent {display:flex;align-items:flex-start;gap:8px}
+.master-wrapper-page .nf-register .form-fields .accept-consent input {width:auto;height:auto;display:inline-block}
+.master-wrapper-page .nf-register .buttons {margin:8px 0 0;padding:0}
+.master-wrapper-page .nf-register .buttons .button-1 {min-height:40px;padding:8px 24px}
+.master-wrapper-page .nf-register .external-authentication:empty {display:none}
+@media (max-width:560px) {
+  .master-wrapper-page .nf-register .fieldset .form-fields {grid-template-columns:1fr;gap:9px}
+  .master-wrapper-page .nf-register .buttons .button-1 {width:100%}
+}
+.master-wrapper-page .nf-register {direction:inherit;text-align:start}
+.master-wrapper-page .nf-register .fieldset .title {display:block!important;text-align:start}
+.master-wrapper-page .nf-register .form-fields .inputs {
+  position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:start;
+}
+.master-wrapper-page .nf-register .form-fields .inputs:has(.gender),
+.master-wrapper-page .nf-register .form-fields .inputs:has(input[type=checkbox]) {grid-column:1/-1}
+.master-wrapper-page .nf-register .form-fields .inputs > label:not(.custom-control-label) {text-align:start;padding-inline-end:12px}
+.master-wrapper-page .nf-register .form-fields .inputs > .required {position:absolute;inset-inline-end:0;top:0;font-size:13px}
+.master-wrapper-page .nf-register .gender {display:flex;align-items:center;gap:14px;justify-content:flex-start}
+.master-wrapper-page .nf-register .form-fields .accept-consent {flex-direction:row;align-items:flex-start}
+/* Registration surface */
+.master-wrapper-page .nf-register .register_form {
+  background:#fff;border:1px solid #ded7cc;border-radius:16px;
+  box-shadow:0 8px 26px rgba(53,54,47,.07);
+}
+.master-wrapper-page .nf-register .form-fields :is(input[type=text],input[type=email],input[type=password],input[type=tel],select) {
+  background:#faf8f4;border-color:#c9beaf;border-radius:8px;
+}
+.master-wrapper-page .nf-register .form-fields :is(input[type=text],input[type=email],input[type=password],input[type=tel],select):focus {
+  background:#fff;border-color:var(--nf-olive);
+}
+.master-wrapper-page .nf-register .buttons .button-1 {border-radius:8px}
+/* Warm beige registration card */
+.master-wrapper-page .nf-register .register_form {
+  background:#eee5d8;border-color:#d6c7b5;
+  box-shadow:0 6px 20px rgba(83,65,43,.06);
+}
+.master-wrapper-page .nf-register .form-fields :is(input[type=text],input[type=email],input[type=password],input[type=tel],select) {
+  background:#f8f2e9;border-color:#c4b4a1;
+}
+.master-wrapper-page .nf-register .form-fields :is(input[type=text],input[type=email],input[type=password],input[type=tel],select):focus {
+  background:#fbf6ee;border-color:var(--nf-olive);
+}
+/* Contact form typography */
+.master-wrapper-page .contact-page .contact_us_form .title,
+.master-wrapper-page .contact-page .contact_us_form .title strong {
+  font-family:var(--nf-serif);font-size:clamp(30px,3vw,42px);font-weight:600;
+  line-height:1.1;text-transform:none!important;letter-spacing:-.025em;
+  color:var(--nf-charcoal);
+}
+.master-wrapper-page .contact-page .contact_us_form .title {
+  background:transparent;text-align:start;border:0;padding:0;margin:0 0 20px;
+}
+.master-wrapper-page .contact-page .contact_us_form :is(label,input,textarea,button) {
+  font-family:var(--nf-sans);letter-spacing:normal;text-transform:none;
+}
+.master-wrapper-page .contact-page .contact_us_form .inputs > label {
+  font-size:15px;font-weight:500;color:var(--nf-charcoal);
+}
+.master-wrapper-page .contact-page .contact_us_form :is(input,textarea)::placeholder {
+  font:400 14px/1.5 var(--nf-sans);color:#716b62;letter-spacing:normal;
+}
+.master-wrapper-page .contact-page .contact_us_form .title:lang(ar),
+.master-wrapper-page .contact-page .contact_us_form .title strong:lang(ar) {
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:normal;
+}
+/* Consistent account and contact cards */
+.master-wrapper-page .nf-login .customer-blocks {
+  align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px);
+}
+.master-wrapper-page .nf-login :is(.returning-wrapper,.new-wrapper),
+.master-wrapper-page .contact-page .contact_us_form {
+  background:#eee5d8;border:1px solid #d6c7b5;border-radius:16px;
+  box-shadow:0 6px 20px rgba(83,65,43,.06);box-sizing:border-box;
+  padding:clamp(18px,2.5vw,30px);min-width:0;
+}
+.master-wrapper-page .nf-login :is(.returning-wrapper,.new-wrapper) {
+  display:flex;flex-direction:column;align-items:stretch;
+}
+.master-wrapper-page .nf-login .returning-wrapper form {
+  display:flex;flex-direction:column;flex:1;min-width:0;
+}
+.master-wrapper-page .nf-login .new-wrapper:before {
+  aspect-ratio:auto;height:clamp(85px,10vw,130px);border-radius:10px;margin:0 0 14px;
+}
+.master-wrapper-page .nf-login :is(.returning-wrapper,.new-wrapper) .title,
+.master-wrapper-page .contact-page .contact_us_form .title strong {
+  font-size:clamp(26px,2.7vw,38px);line-height:1.1;
+}
+.master-wrapper-page .nf-login :is(.returning-wrapper,.new-wrapper) .buttons {
+  margin-top:auto;padding-top:14px;
+}
+.master-wrapper-page .nf-login .new-wrapper .text {margin:0 0 8px;font:400 15px/1.6 var(--nf-sans)}
+.master-wrapper-page .nf-login :is(input[type=text],input[type=email],input[type=password],input[type=tel]),
+.master-wrapper-page .contact-page .contact_us_form :is(input[type=text],input[type=email],textarea) {
+  background:#f8f2e9;border:1px solid #c4b4a1;border-radius:8px;color:var(--nf-charcoal);
+}
+.master-wrapper-page .nf-login .buttons .button-1,
+.master-wrapper-page .nf-login .new-wrapper .button-1,
+.master-wrapper-page .contact-page .contact_us_form .button-1 {border-radius:8px}
+.master-wrapper-page .contact-page .contact_us_form .title {
+  background:transparent;border:0;padding:0;margin:0 0 16px;text-align:start;
+}
+.master-wrapper-page .contact-page .contact_us_form textarea {min-height:130px;resize:vertical}
+@media(max-width:700px) {
+  .master-wrapper-page .nf-login .customer-blocks {grid-template-columns:1fr}
+}
+/* Two warm brand tones for homepage headings. */
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  .master-wrapper-page .nf-home :is(h1,h2) {
+    background:linear-gradient(115deg,#35362f 15%,#737963 78%,#8b806e 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  @media (forced-colors:active) {
+    .master-wrapper-page .nf-home :is(h1,h2) {background:none;color:CanvasText}
+  }
+}

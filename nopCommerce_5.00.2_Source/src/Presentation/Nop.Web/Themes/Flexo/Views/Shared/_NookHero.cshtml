@@ -1,0 +1,19 @@
+@inject Nop.Core.IWorkContext heroWorkContext
+@{ var heroArabic = (await heroWorkContext.GetWorkingLanguageAsync()).LanguageCulture.StartsWith("ar", StringComparison.OrdinalIgnoreCase); }
+<section class="nf-hero" aria-labelledby="nf-hero-title">
+    <div class="nf-hero-copy">
+        <h1 id="nf-hero-title">@(heroArabic ? "حيث تصنع التفاصيل الصغيرة فرقًا كبيرًا" : "Where little details make a big difference.")</h1>
+        <p>@(heroArabic ? "اكتشفي قطعًا خالدة تحوّل المساحات اليومية إلى أماكن مميزة." : "Discover timeless pieces that turn everyday spaces into something special.")</p>
+        <a class="nf-button" href="#shop-by-category">@(heroArabic ? "اكتشفي المزيد" : "Discover More") <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="nf-hero-image nf-hero-video">
+        <video class="nf-hero-media" muted playsinline loop preload="none" poster="@Url.Content("~/images/nook-form/hero-flow-poster.jpg")" aria-hidden="true">
+            <source src="@Url.Content("~/images/nook-form/hero-flow.mp4")" type="video/mp4" />
+        </video>
+        <button class="nf-hero-video-toggle" type="button" hidden
+                data-play="@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar") ? "تشغيل الفيديو" : "Play video")"
+                data-pause="@(System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("ar") ? "إيقاف الفيديو" : "Pause video")"
+                aria-label="Pause video"></button>
+    </div>
+</section>
+@Html.Raw("<script defer src='/js/nook-hero-video.js?v=3'></script>")

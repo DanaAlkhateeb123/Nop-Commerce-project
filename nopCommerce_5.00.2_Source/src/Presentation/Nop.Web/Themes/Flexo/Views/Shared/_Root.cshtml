@@ -1,0 +1,44 @@
+@{
+    Layout = "_Root.Head";
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @{ await Html.RenderPartialAsync("_Header"); }
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+        <div class="container">
+            @if (IsSectionDefined("Breadcrumb")) { @RenderSection("Breadcrumb") }
+        </div>
+        <div class="master-column-wrapper">@RenderBody()</div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+    @await Html.PartialAsync("_NookAssistant")
+    <div class="nf-scroll-lamp" aria-hidden="true">
+        <span class="nf-scroll-lamp__cord"></span>
+        <span class="nf-scroll-lamp__beam"></span>
+        <svg class="nf-scroll-lamp__shade" viewBox="0 0 64 55" focusable="false">
+            <defs>
+                <linearGradient id="nf-lamp-metal" x1="0" x2="1" y1="0" y2=".8">
+                    <stop offset="0" stop-color="#a49b80"/>
+                    <stop offset=".48" stop-color="#777960"/>
+                    <stop offset="1" stop-color="#545944"/>
+                </linearGradient>
+                <radialGradient id="nf-lamp-light">
+                    <stop offset="0" stop-color="#ffe8a6" stop-opacity=".65"/>
+                    <stop offset="1" stop-color="#ffe8a6" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <ellipse cx="32" cy="43" rx="31" ry="12" fill="url(#nf-lamp-light)"/>
+            <path d="M28 12V6q4-5 8 0v6" fill="#a99a87" stroke="#635e4e" stroke-width="1.5"/>
+            <path d="M9 34Q13 14 28 11h8Q51 14 55 34Z" fill="url(#nf-lamp-metal)" stroke="#525643" stroke-width="1.5"/>
+            <ellipse cx="32" cy="34" rx="23" ry="4" fill="#e7d5a6" stroke="#635e4e" stroke-width="1.5"/>
+            <path d="M25 35q7 8 14 0" fill="#fff1c6"/>
+        </svg>
+    </div>
+</div>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

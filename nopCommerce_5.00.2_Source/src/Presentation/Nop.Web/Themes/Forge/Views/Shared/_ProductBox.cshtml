@@ -1,0 +1,223 @@
+﻿@model ProductOverviewModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Catalog
+@using Nop.Services.Customers
+@using Nop.Services.Localization
+
+@inject CatalogSettings catalogSettings
+@inject TaxSettings taxSettings
+@inject IWorkContext workContext
+@inject ILocalizationService localizationService
+@inject IProductService productService
+@inject ICustomerService customerService
+
+@{
+    //prepare "Add to cart" AJAX link
+    var addtocartlink = "";
+    var shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart;
+    var quantity = 1;
+    if (Model.ProductPrice.ForceRedirectionAfterAddingToCart)
+    {
+        addtocartlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity, forceredirection = Model.ProductPrice.ForceRedirectionAfterAddingToCart });
+    }
+    else
+    {
+        addtocartlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = shoppingCartTypeId, quantity = quantity });
+    }
+
+    var addtowishlistlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist, quantity = quantity });
+    var addtocomparelink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_COMPARE, new { productId = Model.Id });
+
+    //Forge: theme texts with English defaults (the companion plugin installs them as Themes.Forge.* resources)
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    Func<string, string, Task<string>> ForgeText = (key, fallback) =>
+        localizationService.GetResourceAsync("Themes.Forge." + key, forgeLanguageId, false, fallback);
+
+    //Forge: badge area - the saving in percent (old price against price) and "New" for products marked as new
+    var forgeDiscount = 0;
+    if (!Model.ProductPrice.HidePrices && Model.ProductPrice.OldPriceValue.HasValue && Model.ProductPrice.PriceValue.HasValue
+        && Model.ProductPrice.PriceValue.Value > 0 && Model.ProductPrice.OldPriceValue.Value > Model.ProductPrice.PriceValue.Value)
+    {
+        forgeDiscount = (int)Math.Round((Model.ProductPrice.OldPriceValue.Value - Model.ProductPrice.PriceValue.Value) * 100 / Model.ProductPrice.OldPriceValue.Value);
+    }
+
+    //Forge: stock text and minimum order quantity from nop's own product service (the same text as the product page;
+    //empty when the product does not display its stock). GetProductByIdAsync is served from nop's entity cache.
+    var forgeStock = string.Empty;
+    var forgeInStock = true;
+    var forgeMinQty = 1;
+    var forgeProduct = await productService.GetProductByIdAsync(Model.Id);
+    if (forgeProduct != null)
+    {
+        forgeMinQty = Math.Max(1, forgeProduct.OrderMinimumQuantity);
+        if (forgeProduct.ManageInventoryMethod == ManageInventoryMethod.ManageStock)
+        {
+            forgeStock = await productService.FormatStockMessageAsync(forgeProduct, string.Empty);
+            if (!string.IsNullOrEmpty(forgeStock))
+                forgeInStock = forgeProduct.BackorderMode != BackorderMode.NoBackorders || await productService.GetTotalStockQuantityAsync(forgeProduct) > 0;
+        }
+    }
+
+    //Forge: price basis - "Your price" for signed-in buyers (nop 5.00 price lists, role and tier prices are already in it)
+    //and the tax label when nop does not add its own tax suffix
+    var forgeShowPrice = !Model.ProductPrice.HidePrices && !string.IsNullOrEmpty(Model.ProductPrice.Price) && !Model.ProductPrice.CallForPrice;
+    var forgeRegistered = await customerService.IsRegisteredAsync(await workContext.GetCurrentCustomerAsync());
+    var forgeTaxLabel = !taxSettings.DisplayTaxSuffix
+        ? (await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax ? await ForgeText("Tax.InclShort", "incl. tax") : await ForgeText("Tax.ExclShort", "excl. tax"))
+        : string.Empty;
+}
+<article class="product-item" data-productid="@Model.Id">
+    <div class="picture">
+        @if (forgeDiscount > 0 || Model.MarkAsNew)
+        {
+            <div class="forge-badges">
+                @if (forgeDiscount > 0)
+                {
+                    <span class="forge-badge forge-badge--sale">&minus;@(forgeDiscount)%</span>
+                }
+                @if (Model.MarkAsNew)
+                {
+                    <span class="forge-badge forge-badge--new">@(await ForgeText("Badge.New", "New"))</span>
+                }
+            </div>
+        }
+        @if (Model.PictureModels.Count > 1)
+        {
+            <div class="swiper" id="swiper-@Model.Id" dir="@Html.GetUIDirection(!await Html.ShouldUseRtlThemeAsync())">
+                <div class="swiper-wrapper">
+                    @foreach (var picture in Model.PictureModels)
+                    {
+                        <a class="swiper-slide" href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }))" title="@picture.Title">
+                            <img alt="@picture.AlternateText" src="@picture.ImageUrl" title="@picture.Title" />
+                        </a>
+                    }
+                </div>
+                <!-- Add Pagination -->
+                <div class="swiper-pagination"></div>
+            </div>
+
+            <script asp-location="Footer">
+                new Swiper('#swiper-@(Model.Id)', {
+                    pagination: {
+                        clickable: true,
+                        el: '.swiper-pagination',
+                    },
+                });
+            </script>
+        }
+        else
+        {
+            var picture = Model.PictureModels.FirstOrDefault();
+            <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.SeName }))" title="@picture?.Title">
+                <img alt="@picture?.AlternateText" src="@picture?.ImageUrl" title="@picture?.Title" />
+            </a>
+        }
+    </div>
+    <div class="details">
+        <h2 class="product-title">
+            <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new {SeName = Model.SeName }))">@Model.Name</a>
+        </h2>
+        @if (catalogSettings.ShowSkuOnCatalogPages && !string.IsNullOrEmpty(Model.Sku))
+        {
+            <div class="sku">
+                <span class="forge-sku-label">@T("Products.Sku")</span>@Model.Sku
+            </div>
+        }
+        @if (Model.ReviewOverviewModel.AllowCustomerReviews)
+        {
+            var ratingPercent = 0;
+            if (Model.ReviewOverviewModel.TotalReviews != 0)
+            {
+                ratingPercent = ((Model.ReviewOverviewModel.RatingSum * 100) / Model.ReviewOverviewModel.TotalReviews) / 5;
+            }
+            <div class="product-rating-box" title="@string.Format(T("Reviews.TotalReviews").Text, Model.ReviewOverviewModel.TotalReviews)">
+                <div class="rating">
+                    <div style="width: @(ratingPercent)%">
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="description" @(catalogSettings.ShowShortDescriptionOnCatalogPages ? "" : "data-short-description=none")>
+            @Html.Raw(Model.ShortDescription)
+        </div>
+        @if (!string.IsNullOrEmpty(forgeStock))
+        {
+            <div class="forge-stock@(forgeInStock ? "" : " forge-stock--out")">@forgeStock</div>
+        }
+        @if (forgeMinQty > 1)
+        {
+            <div class="forge-minqty">@string.Format(await ForgeText("MinQty", "Min. order: {0}"), forgeMinQty)</div>
+        }
+        <div class="add-info">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoBefore, additionalData = Model })
+            <div class="prices">
+                @if (forgeShowPrice && forgeRegistered)
+                {
+                    <span class="forge-price-label">@(await ForgeText("Price.Yours", "Your price"))</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.ProductPrice.OldPrice))
+                {
+                    <span class="price old-price">@Model.ProductPrice.OldPrice</span>
+                }
+                <span class="price actual-price">@Model.ProductPrice.Price</span>
+                @if (forgeShowPrice && !string.IsNullOrEmpty(forgeTaxLabel))
+                {
+                    <span class="forge-taxlabel">@forgeTaxLabel</span>
+                }
+                @if (Model.ProductPrice.DisplayTaxShippingInfo)
+                {
+                    var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    //tax info is already included in the price (incl/excl tax). that's why we display only shipping info here
+                    //of course, you can modify appropriate locales to include VAT info there
+                    <span class="tax-shipping-info">
+                        @T(inclTax ? "Products.Price.TaxShipping.InclTax" : "Products.Price.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                    </span>
+                }
+                @if (!string.IsNullOrEmpty(Model.ProductPrice.BasePricePAngV))
+                {
+                    <div class="base-price-pangv">
+                        @Model.ProductPrice.BasePricePAngV
+                    </div>
+                }
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoMiddle, additionalData = Model })
+            <div class="buttons">
+                @if (!Model.ProductPrice.DisableBuyButton)
+                {
+                    var addToCartText = T("ShoppingCart.AddToCart").Text;
+                    if (Model.ProductPrice.IsRental)
+                    {
+                        addToCartText = T("ShoppingCart.Rent").Text;
+                    }
+                    if (Model.ProductPrice.AvailableForPreOrder)
+                    {
+                        addToCartText = T("ShoppingCart.PreOrder").Text;
+                    }
+                    @*Forge: quantity for nop's catalog add-to-cart route (addproducttocart/catalog/{id}/{type}/{qty}); forge.js puts the
+                      entered quantity into the link. Without the script the stepper is hidden and the default quantity 1 is used.*@
+                    <div class="forge-qty">
+                        <button type="button" class="forge-qty__btn forge-qty__btn--minus" tabindex="-1" aria-hidden="true">&minus;</button>
+                        <input type="text" class="forge-qty__input" inputmode="numeric" value="@forgeMinQty" data-min="@forgeMinQty" aria-label="@(await ForgeText("Qty", "Quantity"))" />
+                        <button type="button" class="forge-qty__btn forge-qty__btn--plus" tabindex="-1" aria-hidden="true">+</button>
+                    </div>
+                    <button type="button" class="button-2 product-box-add-to-cart-button" onclick="AjaxCart.addproducttocart_catalog(window.forgeQtyUrl ? forgeQtyUrl(this, '@addtocartlink') : '@addtocartlink');return false;">@(addToCartText)</button>
+                }
+                @if (!Model.ProductPrice.DisableAddToCompareListButton)
+                {
+                    <button type="button" class="button-2 add-to-compare-list-button" title="@T("ShoppingCart.AddToCompareList")" onclick="AjaxCart.addproducttocomparelist('@addtocomparelink');return false;">@T("ShoppingCart.AddToCompareList")</button>
+                }
+                @if (!Model.ProductPrice.DisableWishlistButton)
+                {
+                    @await Html.PartialAsync("_MoveToWishlistModal", Model.ProductToWishlist)
+
+                    <button type="button" class="button-2 add-to-wishlist-button" title="@T("ShoppingCart.AddToWishlist")" onclick="AjaxCart.addproducttocart_catalog('@addtowishlistlink');return false;">@T("ShoppingCart.AddToWishlist")</button>
+                }
+            </div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductBoxAddinfoAfter, additionalData = Model })
+        </div>
+    </div>
+</article>

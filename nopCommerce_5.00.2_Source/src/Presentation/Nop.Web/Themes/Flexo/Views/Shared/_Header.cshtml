@@ -1,0 +1,41 @@
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+<header class="header nf-header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    <div class="header-lower nf-header-main">
+        <div class="container">
+            <a class="nf-wordmark" href="@Url.Content("~/")" aria-label="Nook and Form home"><img class="nf-brand-mark" src="/images/nook-form/brand-mark.svg?v=3" width="32" height="32" style="width:32px;height:32px;max-width:32px;object-fit:contain" alt="" /><span class="nf-wordmark-text">Nook <span class="nf-wordmark-amp">&amp;</span> Form</span></a>
+            <div class="nf-header-tools">
+                <div class="nf-utility">
+                    @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+                </div>
+                <div class="nf-search" role="search">@await Component.InvokeAsync(typeof(SearchBoxViewComponent))</div>
+                <div class="header-right">
+                    <div class="header-links-wrapper">
+                        @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                        @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    <nav class="nf-nav" aria-label="Store navigation">
+        <div class="container nf-nav-inner">
+            <button type="button" class="nf-menu-toggle" aria-expanded="false" aria-controls="nf-nav-links">@T("NookForm.Text.99af6606ff9d6cd5") <span aria-hidden="true">☰</span></button>
+            <div id="nf-nav-links" class="nf-nav-links">
+                <a href="@Url.Content("~/")">@T("NookForm.Text.3a78695388b38b5c")</a>
+                
+                <a href="@Url.Content("~/home-decor")">@T("NookForm.Text.054287bc37db4fed")</a>
+                <a href="@Url.Content("~/desk-organization")">@T("NookForm.Text.3c908fccf5c7ad45")</a>
+                <a href="@Url.Content("~/lighting-ambience")">@T("NookForm.Text.1314f49355e1cbe2")</a>
+                <a href="@Url.Content("~/cozy-living")">@T("NookForm.Text.4184bfd0a7b57a34")</a>
+                <a href="@Url.Content("~/about-us")">@T("NookForm.Text.3fb76449c0762d4f")</a>
+                <a href="@Url.Content("~/contactus")">@T("NookForm.Text.2b5c3d26721ae9c3")</a>
+            </div>
+        </div>
+    </nav>
+</header>
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })

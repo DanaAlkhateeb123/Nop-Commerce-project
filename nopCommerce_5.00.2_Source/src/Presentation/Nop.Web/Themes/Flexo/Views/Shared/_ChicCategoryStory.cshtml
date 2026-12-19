@@ -1,0 +1,51 @@
+@using System.Linq
+@using Nop.Services.Catalog
+@using Nop.Services.Seo
+@inject ICategoryService categoryService
+@inject IUrlRecordService urlRecordService
+@inject Nop.Core.IStoreContext storeContext
+@{
+    var store = await storeContext.GetCurrentStoreAsync();
+    var names = new[] { "Tech Accessories", "Desk Essentials", "Stationery & Planners", "Mugs & Drinkware" };
+    var photos = new[] { "tech", "desk", "stationery", "drinkware" };
+    var categories = (await categoryService.GetAllCategoriesAsync(store.Id))
+        .Where(c => names.Contains(c.Name)).OrderBy(c => System.Array.IndexOf(names, c.Name)).ToList();
+}
+@Html.Raw("<link rel=\"stylesheet\" href=\"/css/ctrl-chic-category-story.css?v=4\" />")
+@if (categories.Count > 0)
+{
+    <section class="chic-category-story" dir="ltr" aria-labelledby="chic-category-title">
+        <h2 id="chic-category-title">Shop by Category</h2>
+        <div class="chic-category-grid">
+            @foreach (var category in categories)
+            {
+                var slug = await urlRecordService.GetSeNameAsync(category);
+                var index = System.Array.IndexOf(names, category.Name);
+                <a class="chic-category-card" href="@Url.RouteUrl("Category", new { SeName = slug })" data-chic-reveal>
+                    <span class="chic-category-image">
+                        <img src="/images/ctrl-chic/editorial/@(photos[index]).jpg?v=3" alt="" loading="lazy" decoding="async" />
+                    </span>
+                    <span class="chic-category-name">@category.Name <span aria-hidden="true">↗</span></span>
+                </a>
+            }
+        </div>
+    </section>
+}
+<section class="chic-story" dir="ltr" aria-labelledby="chic-story-title">
+    <div class="chic-story-inner" data-chic-reveal>
+        <div class="chic-story-image">
+            <img src="/images/ctrl-chic/editorial/our-story.jpg" alt="Notebook, pens and coffee on a wooden desk" loading="lazy" decoding="async" />
+        </div>
+        <div class="chic-story-copy">
+            <p class="chic-story-label">Our Story</p>
+            <h2 id="chic-story-title">Made for the everyday workspace.</h2>
+            <p>Ctrl + Chic brings together thoughtful tech, desk essentials, stationery and drinkware in one place.</p>
+            <p>Our idea is simple. Find useful pieces that work well together and make your daily routine feel a little more considered.</p>
+            <a class="chic-story-link" href="/about-us">Read our story <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+</section>
+@Html.Raw("<script defer src=\"/js/ctrl-chic-category-story.js?v=1\"></script>")
+
+
+

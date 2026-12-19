@@ -1,0 +1,122 @@
+﻿@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Configuration
+@using Nop.Services.Localization
+@using Nop.Services.Themes
+
+@inject IWorkContext workContext
+@inject IStoreContext storeContext
+@inject ISettingService settingService
+@inject ILocalizationService localizationService
+@inject IThemeContext themeContext
+
+@{
+    //Forge: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var forgePaymentsLabel = await localizationService.GetResourceAsync("Themes.Forge.Footer.PaymentMethods", forgeLanguageId, false, "Payment options");
+    var forgeDesignedBy = await localizationService.GetResourceAsync("Themes.Forge.Footer.DesignedBy", forgeLanguageId, false, "Designed by");
+    var forgeNewsHint = await localizationService.GetResourceAsync("Themes.Forge.Footer.NewsletterHint", forgeLanguageId, false, "Price updates, new ranges and trade offers by email.");
+
+    //Forge: "Hide theme developer" of the companion plugin, read by its setting key (no plugin types in the theme); shown when the plugin is missing
+    var forgeStoreId = (await storeContext.GetCurrentStoreAsync()).Id;
+    var forgeHideThemeCredit = await settingService.GetSettingByKeyAsync("ThemeForgeSettings.HideThemeCredit", false, forgeStoreId, true);
+
+    //Forge: neutral text marks in Content/images/payments (incl. invoice and purchase order for business buyers);
+    //replace the SVG files with the marks your payment provider allows
+    var forgeThemeName = await themeContext.GetWorkingThemeNameAsync();
+    var forgePaymentsPath = Url.Content($"~/Themes/{forgeThemeName}/Content/images/payments/");
+    var forgePayments = new[]
+    {
+        ("invoice", "Invoice"), ("purchaseorder", "Purchase order"), ("banktransfer", "Bank transfer"),
+        ("visa", "Visa"), ("mastercard", "Mastercard"), ("amex", "American Express"), ("paypal", "PayPal")
+    };
+}
+<footer class="footer">
+    @*Forge: trade-account strip (companion plugin; nothing is rendered when it is off)*@
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_footer_cta", additionalData = Model })
+    <section class="footer-upper">
+        <div class="forge-footer-about">
+            <div class="forge-footer-about__name">@Model.StoreName</div>
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "forge_footer_about", additionalData = Model })
+            <ul class="forge-footer-contact">
+                <li><a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)"><span class="forge-icon forge-icon--headset" aria-hidden="true"></span>@T("ContactUs")</a></li>
+            </ul>
+            <div class="footer-block follow-us">
+                <div class="social">
+                    <h2 class="title">
+                        @T("Footer.FollowUs")
+                    </h2>
+                    @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+                </div>
+            </div>
+        </div>
+        @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+        @*Forge: newsletter as a compact column (hidden by CSS when the newsletter is disabled)*@
+        <div class="forge-footer-news">
+            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+            <p class="forge-footer-news__hint">@forgeNewsHint</p>
+        </div>
+    </section>
+    <section class="forge-payments-row">
+        <div class="forge-container">
+            <span class="forge-payments__label">@forgePaymentsLabel</span>
+            <ul class="forge-payments" aria-label="@forgePaymentsLabel">
+                @foreach (var (forgePaymentFile, forgePaymentName) in forgePayments)
+                {
+                    <li><img src="@(forgePaymentsPath + forgePaymentFile + ".svg")" alt="@forgePaymentName" height="28" loading="lazy" /></li>
+                }
+            </ul>
+        </div>
+    </section>
+    <section class="footer-lower">
+        <div class="footer-info">
+            <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span class="footer-tax-shipping">
+                    @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                </span>
+            }
+        </div>
+        <div class="footer-credits">
+            @if (!Model.HidePoweredByNopCommerce)
+            {
+                <div class="footer-powered-by">
+                    @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                        Please find more info at https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                    Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                </div>
+            }
+            @*Forge: theme credit, nofollow on every page; the store owner can remove it on the plugin's configure page*@
+            @if (!forgeHideThemeCredit)
+            {
+                <div class="footer-designed-by">
+                    @forgeDesignedBy <a href="https://www.foxnetsoft.com/" target="_blank" rel="nofollow noopener">FoxNetSoft</a>
+                </div>
+            }
+        </div>
+        @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
+<script asp-location="Footer">
+    $(function() {
+        $('.block .title').on('click', function () {
+            var e = window, a = 'inner';
+            if (!('innerWidth' in window)) {
+                a = 'client';
+                e = document.documentElement || document.body;
+            }
+            var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+            //Forge: side blocks collapse below 1024px (the breakpoint of the Forge two-column layout)
+            if (result.width < 1024) {
+                $(this).siblings('.listbox').slideToggle('slow');
+            }
+        });
+    });
+</script>

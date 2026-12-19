@@ -1,0 +1,26 @@
+@model TaxTypeSelectorModel
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Helpers
+@using Nop.Services.Localization
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject ILocalizationService localizationService
+
+@*Forge: the native tax display type selector as a two-button switch "Excl. tax | Incl. tax" (B2B buyers compare net prices).
+  The links are the same ChangeTaxType URLs as the options of the default select; no script is needed.*@
+@{
+    var returnUrl = webHelper.GetRawUrl(Context.Request);
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+
+    var exclUrl = Url.RouteUrl(NopRouteNames.Standard.CHANGE_TAX_TYPE, new { customertaxtype = ((int)TaxDisplayType.ExcludingTax), returnUrl }, webHelper.GetCurrentRequestProtocol());
+    var inclUrl = Url.RouteUrl(NopRouteNames.Standard.CHANGE_TAX_TYPE, new { customertaxtype = ((int)TaxDisplayType.IncludingTax), returnUrl }, webHelper.GetCurrentRequestProtocol());
+    var isIncl = Model.CurrentTaxType == TaxDisplayType.IncludingTax;
+
+    var exclText = await localizationService.GetResourceAsync("Themes.Forge.Tax.Excl", forgeLanguageId, false, "Excl. tax");
+    var inclText = await localizationService.GetResourceAsync("Themes.Forge.Tax.Incl", forgeLanguageId, false, "Incl. tax");
+}
+<div class="tax-display-type-selector forge-taxswitch" role="group" aria-label="@T("Tax.Selector.Label")">
+    <a class="forge-taxswitch__opt@(isIncl ? "" : " is-active")" href="@exclUrl" rel="nofollow" title="@T("Tax.Exclusive")" @(isIncl ? "" : "aria-current=true")>@exclText</a>
+    <a class="forge-taxswitch__opt@(isIncl ? " is-active" : "")" href="@inclUrl" rel="nofollow" title="@T("Tax.Inclusive")" @(isIncl ? "aria-current=true" : "")>@inclText</a>
+</div>

@@ -1,0 +1,60 @@
+@model TopicModel
+@{
+    NopHtml.AppendCssFileParts("~/css/nook-story.css");
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/js/nook-story.js");
+    var storyBody = System.Text.RegularExpressions.Regex.Replace(Model.Body ?? "", @"^\s*<h[1-6]\b[^>]*>.*?</h[1-6]>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline);
+}
+<article class="nf-story-page" aria-labelledby="nf-story-title">
+    <section class="nf-story-hero">
+        <div class="nf-story-hero-copy">
+            <p class="nf-eyebrow">Nook &amp; Form</p>
+            <h1 id="nf-story-title">@Model.Title</h1>
+            <p>@T("NookForm.Text.44a2774daeef2ea6")</p>
+            <a class="nf-story-jump" href="#story-philosophy">@T("NookForm.Text.496e8fe80168c95e") <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="nf-story-hero-image nf-story-image">
+            <img src="@Url.Content("~/images/nook-form/interior-living.jpg")" alt="Sunlit living room with warm wood, natural textiles and sculptural seating" fetchpriority="high" />
+        </div>
+    </section>
+    <section class="nf-story-philosophy" id="story-philosophy" aria-labelledby="nf-philosophy-title">
+        <div class="nf-story-image nf-philosophy-image" data-story-reveal>
+            <img src="@Url.Content("~/images/nook-form/story.jpg")" alt="Sculptural ceramic vase, linen and brass lamp on an oak console" loading="lazy" />
+        </div>
+        <div class="nf-philosophy-copy" data-story-reveal>
+            <p class="nf-eyebrow">@T("NookForm.Text.c9976c1ca2bb4faf")</p>
+            <h2 id="nf-philosophy-title">@T("NookForm.Text.caba31e49899389b")</h2>
+            <div class="nf-story-body">@Html.Raw(storyBody)</div>
+        </div>
+    </section>
+    <section class="nf-story-values" aria-labelledby="nf-values-title">
+        <header data-story-reveal>
+            <p class="nf-eyebrow">@T("NookForm.Text.9609ea7740fabc22")</p>
+            <h2 id="nf-values-title">@T("NookForm.Text.3f106511a8e40f46")</h2>
+        </header>
+        <div class="nf-values-grid">
+            <section class="nf-value" data-story-reveal>
+                <div class="nf-story-image"><img src="@Url.Content("~/images/nook-form/category-1.jpg")" alt="Ceramic objects arranged on a warm wood console" loading="lazy" /></div>
+                <h3>@T("NookForm.Text.5521f682cda2426a")</h3>
+                <p>@T("NookForm.Text.2d1cc7852137674e")</p>
+            </section>
+            <section class="nf-value" data-story-reveal>
+                <div class="nf-story-image"><img src="@Url.Content("~/images/nook-form/category-4.jpg")" alt="Comfortable linen armchair with a knitted throw" loading="lazy" /></div>
+                <h3>@T("NookForm.Text.b0a6ef962b14527f")</h3>
+                <p>@T("NookForm.Text.a67287de823d3164")</p>
+            </section>
+            <section class="nf-value" data-story-reveal>
+                <div class="nf-story-image"><img src="@Url.Content("~/images/nook-form/category-3.jpg")" alt="Brass table lamp casting warm light on a simple interior" loading="lazy" /></div>
+                <h3>@T("NookForm.Text.18ea6fb73b8ef439")</h3>
+                <p>@T("NookForm.Text.f5ab8abb912fe137")</p>
+            </section>
+        </div>
+    </section>
+    <section class="nf-story-closing" aria-labelledby="nf-closing-title">
+        <div class="nf-story-image nf-closing-image" data-story-reveal><img src="@Url.Content("~/images/nook-form/interior-comfort.jpg")" alt="Contemporary living room with a timber ceiling and garden views" loading="lazy" /></div>
+        <div class="nf-closing-copy" data-story-reveal>
+            <h2 id="nf-closing-title">@T("NookForm.Text.721bf24fd661b7a3")</h2>
+            <p>@T("NookForm.Text.ff39315e3304ea96")</p>
+            <a class="nf-button" href="@Url.Content("~/")#shop-by-category">@T("NookForm.Text.ab79f4f132ac2b57") <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+</article>

@@ -1,0 +1,66 @@
+﻿@using Nop.Core
+@using Nop.Services.Localization
+@using Nop.Services.Themes
+
+@inject IThemeContext themeContext
+@inject ILocalizationService localizationService
+@inject IWorkContext workContext
+
+@{
+    Layout = "_Root.Head";
+
+    //Forge: the theme script (vanilla JS, no dependencies) goes to the footer
+    var forgeThemeName = await themeContext.GetWorkingThemeNameAsync();
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{forgeThemeName}/Content/js/forge.js");
+
+    //Forge: theme texts are installed by the optional companion plugin; the English default is used without it (no log entry)
+    var forgeLanguageId = (await workContext.GetWorkingLanguageAsync()).Id;
+    var forgeBackToTop = await localizationService.GetResourceAsync("Themes.Forge.BackToTop", forgeLanguageId, false, "Back to top");
+    var forgeAllProducts = await localizationService.GetResourceAsync("Themes.Forge.Menu.AllProducts", forgeLanguageId, false, "All products");
+}
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+<div class="master-wrapper-page">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    <div class="forge-header-wrap">
+        @{ await Html.RenderPartialAsync("_Header"); }
+        @*Forge: the native main menu is the "All products" department panel on desktop and the off-canvas drawer on mobile
+          (one menu in the page; the main-bar button and the mobile menu button both open #forge-drawer)*@
+        <div class="forge-drawer" id="forge-drawer" aria-label="@forgeAllProducts">
+            <div class="forge-drawer__head">
+                <span class="forge-drawer__title">@forgeAllProducts</span>
+                <button type="button" class="forge-drawer__close">
+                    <span class="forge-icon forge-icon--close" aria-hidden="true"></span>
+                    <span class="forge-sr">@T("Common.Close")</span>
+                </button>
+            </div>
+            <div class="header-menu">
+                <div class="forge-container">
+                    @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+                </div>
+            </div>
+            <div class="forge-drawer__extra"></div>
+        </div>
+        <div class="forge-drawer-backdrop" hidden></div>
+    </div>
+    <main class="master-wrapper-content" id="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb")
+        }
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </main>
+    @await Component.InvokeAsync(typeof(FooterViewComponent))
+</div>
+<button type="button" class="forge-totop" hidden>
+    <span class="forge-icon forge-icon--arrow-up" aria-hidden="true"></span>
+    <span class="forge-sr">@forgeBackToTop</span>
+</button>
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

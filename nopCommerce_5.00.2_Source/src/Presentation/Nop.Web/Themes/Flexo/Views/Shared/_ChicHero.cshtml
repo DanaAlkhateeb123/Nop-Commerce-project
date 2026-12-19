@@ -1,0 +1,57 @@
+@{
+    var heroItems = new[] {
+        new { Name = "Wireless Keyboard", Slug = "wireless-keyboard", Image = "keyboard" },
+        new { Name = "Wireless Mouse", Slug = "wireless-mouse", Image = "mouse" },
+        new { Name = "Wireless Headphones", Slug = "wireless-headphones", Image = "headphones" },
+        new { Name = "Adjustable Desk Lamp", Slug = "adjustable-desk-lamp", Image = "lamp" },
+        new { Name = "Desktop Organizer Tray", Slug = "desktop-organizer-tray", Image = "organizer" },
+        new { Name = "Daily Planner", Slug = "daily-planner", Image = "planner" },
+        new { Name = "Spiral Notebook", Slug = "spiral-notebook", Image = "notebook" },
+        new { Name = "Ceramic Coffee Mug", Slug = "ceramic-coffee-mug", Image = "mug" },
+        new { Name = "Insulated Tumbler", Slug = "insulated-tumbler", Image = "tumbler" },
+        new { Name = "Ceramic Matcha Cup", Slug = "ceramic-matcha-cup", Image = "matcha" }
+    };
+}
+@Html.Raw("<link rel=\"stylesheet\" href=\"/css/ctrl-chic-hero.css?v=4\" />")
+<section class="chic-hero" dir="ltr" lang="en" aria-labelledby="chic-hero-title">
+    <div class="chic-hero-copy">
+        <span class="chic-hero-badge"><span aria-hidden="true">✦</span> The workspace collection</span>
+        <h1 id="chic-hero-title">A workspace<br /><span>with personality.</span></h1>
+        <p>Discover thoughtful tech, stationery and drinkware<br class="chic-hero-break" /> for a desk that feels like yours.</p>
+    </div>
+    <div class="chic-hero-stage" aria-label="Explore featured products">
+        <div class="chic-hero-note chic-hero-note-left" aria-hidden="true">
+            <span>Desk favorites</span>
+            <svg viewBox="0 0 90 54" fill="none"><path d="M4 5c18 3 21 27 53 32 11 2 20 0 28-6M73 28l12 3-6 11" /></svg>
+        </div>
+        <div class="chic-hero-note chic-hero-note-right" aria-hidden="true">
+            <span>Made for your desk</span>
+            <svg viewBox="0 0 90 54" fill="none"><path d="M86 5C67 7 61 31 33 37 22 39 13 37 5 30m10-3L5 30l5 12" /></svg>
+        </div>
+        <div class="chic-hero-track" tabindex="0" aria-label="Product carousel. Use left and right arrow keys to browse.">
+            @for (var i = 0; i < heroItems.Length; i++)
+            {
+                var item = heroItems[i];
+                <a class="chic-hero-card" href="/@item.Slug" data-index="@i" aria-label="View @item.Name">
+                    <img src="/images/ctrl-chic/hero/@(item.Image).jpg" alt="" draggable="false" />
+                    <span>@item.Name</span>
+                </a>
+            }
+        </div>
+    </div>
+    <div class="chic-hero-actions">
+        <a class="chic-hero-cta" href="#chic-collections-heading">Shop the collection <span aria-hidden="true">→</span></a>
+        <div class="chic-hero-controls" aria-label="Carousel controls">
+            <button type="button" class="chic-hero-prev" aria-label="Previous products">←</button>
+            <button type="button" class="chic-hero-next" aria-label="Next products">→</button>
+            <button type="button" class="chic-hero-pause" aria-label="Pause carousel" aria-pressed="false">Ⅱ</button>
+        </div>
+    </div>
+</section>
+@Html.Raw("<script defer src=\"/js/ctrl-chic-hero.js?v=1\"></script>")
+
+
+
+
+
+
