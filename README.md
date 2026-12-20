@@ -9,7 +9,7 @@ A warm, modern home décor storefront built with nopCommerce 5.00.2 and ASP.NET 
 - Product search, filtering, sorting, wishlist, comparison, and shopping cart
 - Checkout, inventory tracking, discount vouchers, and PayPal Sandbox integration
 - English and Arabic localization
-- Nook Assistant with local Ollama integration and live store data retrieval
+- Nook Assistant with live store data retrieval and bilingual shopping guidance
 - nopCommerce administration for products, customers, and orders
 
 ## Project structure
@@ -32,7 +32,6 @@ nopCommerce_5.00.2_Source/
 
 - .NET SDK 10.0.401 or a compatible SDK allowed by `global.json`
 - SQL Server or a supported nopCommerce database provider
-- Ollama for local AI responses
 - Visual Studio with ASP.NET workload, or the .NET CLI
 
 ### Setup
@@ -48,18 +47,9 @@ dotnet restore .\src\NopCommerce.sln
 dotnet run --project .\src\Presentation\Nop.Web\Nop.Web.csproj
 ```
 
-## AI assistant
+## Shopping assistant
 
-Install [Ollama](https://ollama.com/) and pull the configured model.
-
-```powershell
-ollama pull qwen3.5:4b
-ollama serve
-```
-
-If the Ollama service is already running, leave it running. Copy `src/Presentation/Nop.Web/App_Data/.env.example` to `.env` in the same directory and adjust the settings if needed. Environment variables override the file.
-
-The assistant retrieves published store information through nopCommerce services and can use Ollama for responses. Model availability depends on the local service and configuration. The separate Asyntai plugin is also present in the source.
+Nook Assistant searches published products and collections using nopCommerce services. It provides prices, availability, best sellers and common shopping instructions in Arabic and English. It uses local matching and predefined responses without an external language model. No Ollama installation or AI environment file is required.
 
 ## PayPal Sandbox
 

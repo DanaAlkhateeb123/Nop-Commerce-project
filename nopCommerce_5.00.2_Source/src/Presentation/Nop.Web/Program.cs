@@ -17,8 +17,6 @@ public partial class Program
             var path = string.Format(NopConfigurationDefaults.AppSettingsEnvironmentFilePath, builder.Environment.EnvironmentName);
             builder.Configuration.AddJsonFile(path, true, true);
         }
-        // Local Nook Assistant settings. Environment variables take precedence.
-        builder.Configuration.AddIniFile("App_Data/.env", optional: true, reloadOnChange: true);
         builder.Configuration.AddEnvironmentVariables();
 
         //load application settings
