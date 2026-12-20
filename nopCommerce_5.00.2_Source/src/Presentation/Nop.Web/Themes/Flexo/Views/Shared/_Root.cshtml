@@ -16,7 +16,7 @@
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
     </main>
     @await Component.InvokeAsync(typeof(FooterViewComponent))
-    @await Html.PartialAsync("_NookAssistant")
+    
     <div class="nf-scroll-lamp" aria-hidden="true">
         <span class="nf-scroll-lamp__cord"></span>
         <span class="nf-scroll-lamp__beam"></span>
