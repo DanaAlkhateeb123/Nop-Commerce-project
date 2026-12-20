@@ -28,7 +28,7 @@ namespace Nop.Web.Controllers;
 public class NookAssistantController : BasePublicController
 {
     // Ollama runs locally. No customer data is sent to an external AI provider.
-    private static readonly HttpClient Ollama = new();
+    private static readonly HttpClient Ollama = new() { Timeout = Timeout.InfiniteTimeSpan };
     private readonly IConfiguration _config;
     private static readonly SemaphoreSlim InferenceSlots = new(2);
     private readonly IProductService _products;
@@ -258,7 +258,7 @@ public class NookAssistantController : BasePublicController
             var endpoint = _config["NOOK_OLLAMA_URL"]?.TrimEnd('/') ?? "http://localhost:11434";
             var model = _config["NOOK_OLLAMA_MODEL"] ?? "qwen3.5:4b";
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(int.TryParse(_config["NOOK_OLLAMA_TIMEOUT_SECONDS"], out var seconds) ? Math.Clamp(seconds, 10, 300) : 75));
+            timeout.CancelAfter(TimeSpan.FromSeconds(int.TryParse(_config["NOOK_OLLAMA_TIMEOUT_SECONDS"], out var seconds) ? Math.Clamp(seconds, 10, 300) : 120));
             using var response = await Ollama.PostAsJsonAsync(endpoint + "/api/chat", new
             {
                 model, stream = false, think = false, messages,
@@ -354,9 +354,12 @@ public class NookAssistantController : BasePublicController
             return (IActionResult)Help("Choose Log in in the header. If you are new, select Register and enter your details.",
                 "اختاري تسجيل الدخول من أعلى الموقع. إذا كنتِ جديدة، اختاري إنشاء حساب وأدخلي بياناتك.",
                 "Log in", "تسجيل الدخول", "Login", "Customer");
-        if (Regex.IsMatch(q, @"^(hi|hello|hey|مرحبا|اهلا|السلام عليكم)[!\s.؟?]*$"))
+        if (Regex.IsMatch(q.Trim(), @"^(hi+|hello+|hey+|hii+|هلو+|هلا+|هاي+|اهلا+|مرحبا+|السلام عليكم|صباح الخير|مساء الخير)[!\s.؟?،-]*$"))
             return Json(new { message = ar ? "أهلًا! أقدر أساعدك في اختيار القطع أو معرفة الأسعار وطريقة التسوق. شو بتحبي تلاقي؟" :
                 "Hello! I can help you find pieces, check prices and navigate the store. What are you looking for?" });
+        if (Has("what can i do", "what can we do", "what can you do", "how does this site work", "شو بقدر اعمل", "شو اقدر اعمل", "شو بتقدر تعمل", "ماذا يمكنني", "شو بقدر اسوي", "كيف استخدم الموقع"))
+            return Json(new { message = ar ? "بتقدري تتصفحي الأقسام، تبحثي عن قطع وأسعارها، تحفظي المفضلة، وتقارني المنتجات. ومن السلة بتقدري تكمّلي الطلب. شو بتحبي تعملي؟" :
+                "You can browse collections, find prices, save favorites, compare products and check out from your cart. What would you like to do?" });
         if (Has("most sold", "most selling", "best seller", "bestseller", "best-selling", "top selling", "top sellers") ||
             Regex.IsMatch(q, @"(اكثر|الاكثر|اعلي).{0,40}مبيع|مبيع.{0,25}(اكثر|الاكثر)"))
         {
@@ -526,9 +529,13 @@ public class NookAssistantController : BasePublicController
                 return Json(new { message = body.Length > 0 ? body : (ar ? "يمكنك قراءة الصفحة هنا." : "You can read the page here."),
                     links = new[] { new { name = match.Title, url = await _urls.RouteGenericUrlAsync(match.Topic, languageId: language.Id) } } });
             }
-            var context = await BuildStoreContextAsync(candidates
-                .OrderByDescending(c => expanded.Count(t => c.Name.Contains(t) || c.Text.Contains(t)))
-                .Select(c => c.Product).ToList(), categories, store.Id, language.Id, ar);
+            // General conversation needs no full catalog dump. Keep store questions grounded.
+            var aboutStore = Has("store", "shop", "nook", "متجر", "الموقع", "نوك", "shipping", "delivery", "توصيل", "دفع", "سياسه");
+            object context = aboutStore
+                ? await BuildStoreContextAsync(candidates
+                    .OrderByDescending(c => expanded.Count(t => c.Name.Contains(t) || c.Text.Contains(t)))
+                    .Select(c => c.Product).ToList(), categories, store.Id, language.Id, ar)
+                : new { store = "Nook & Form", purpose = "Home decor and interior accessories shopping assistant" };
             var reply = await ReplyWithAiAsync(question, history, ar, context, HttpContext.RequestAborted);
             return Json(new { message = reply ?? (ar ? "أنا مساعد نوك. أقدر أساعدك بالبحث عن القطع والأسعار والأقسام. خدمة المحادثة العامة غير متاحة حاليًا." : "I'm Nook Assistant. I can help find pieces, prices and collections. General chat is currently unavailable."),
                 products = Array.Empty<object>() });
