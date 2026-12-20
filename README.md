@@ -9,7 +9,7 @@ A warm, modern home décor storefront built with nopCommerce 5.00.2 and ASP.NET 
 - Product search, filtering, sorting, wishlist, comparison, and shopping cart
 - Checkout, inventory tracking, discount vouchers, and PayPal Sandbox integration
 - English and Arabic localization
-- Nook Assistant with live store data retrieval and bilingual shopping guidance
+- Jotform-powered Nook Assistant with bilingual shopping guidance
 - nopCommerce administration for products, customers, and orders
 
 ## Project structure
@@ -49,7 +49,7 @@ dotnet run --project .\src\Presentation\Nop.Web\Nop.Web.csproj
 
 ## Shopping assistant
 
-Nook Assistant searches published products and collections using nopCommerce services. It provides prices, availability, best sellers and common shopping instructions in Arabic and English. It uses local matching and predefined responses without an external language model. No Ollama installation or AI environment file is required.
+Nook Assistant is hosted by Jotform AI and embedded using the Jotform widget. Enable the widget in the nopCommerce administration and paste the agent's published embed code. Its answers depend on the knowledge and tools configured in Jotform. Catalog changes require updating the knowledge base unless a live integration is configured. No Ollama installation is required.
 
 ## PayPal Sandbox
 
